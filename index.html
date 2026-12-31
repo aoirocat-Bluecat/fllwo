@@ -266,6 +266,14 @@
       font-weight: 700;
       font-size: 14px;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .room-name { font-weight: 700; font-size: 14.5px; }
@@ -281,6 +289,42 @@
       font-size: 12.5px;
     }
 
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      padding: 4px 6px;
+      border-radius: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-trigger:hover { background: var(--hover); }
+
+    .profile-trigger-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-hint {
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
     .logout-btn {
       border: 1px solid var(--border);
       background: var(--bg-input);
@@ -289,6 +333,7 @@
       border-radius: 8px;
       font-size: 12px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Chat Area */
@@ -541,6 +586,34 @@
       overflow-y: auto;
     }
 
+    .profile-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-preview-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .profile-preview-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .qr-wrap {
       display: flex;
       justify-content: center;
@@ -552,9 +625,17 @@
     .reader-item {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
+    }
+
+    .reader-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .lightbox-img { max-width: 92vw; max-height: 85vh; border-radius: 10px; }
@@ -613,7 +694,15 @@
       <div class="room-list" id="roomList"></div>
 
       <div class="sidebar-footer">
-        <span id="currentUserLabel">未ログイン</span>
+        <button class="profile-trigger" id="openProfileBtn" title="プロフィール編集">
+          <div class="avatar" style="width:32px;height:32px;font-size:12px;">
+            <img id="footerAvatar" src="./fllwo.png" alt="自分のアイコン" />
+          </div>
+          <div class="profile-trigger-text">
+            <span class="profile-name" id="currentUserLabel">未ログイン</span>
+            <span class="profile-hint">名前・アイコンを変更</span>
+          </div>
+        </button>
         <button class="logout-btn" id="logoutBtn">ログアウト</button>
       </div>
     </aside>
@@ -657,6 +746,32 @@
         <button class="send-btn" id="sendBtn" disabled>送信</button>
       </div>
     </main>
+  </div>
+
+  <!-- プロフィール編集モーダル -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>プロフィール編集</span>
+        <button class="icon-btn" id="closeProfileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-preview-row">
+          <div class="profile-preview-avatar">
+            <img id="profilePreviewImg" src="./fllwo.png" alt="プレビュー" />
+          </div>
+          <div class="profile-btn-group">
+            <input type="file" id="avatarInput" accept="image/*" hidden />
+            <button class="secondary-btn" id="pickAvatarBtn">アイコン変更</button>
+            <button class="secondary-btn" id="resetAvatarBtn">初期に戻す</button>
+          </div>
+        </div>
+        <label style="font-size:12px;color:var(--text-sub);font-weight:700;">表示名</label>
+        <input type="text" id="profileNameInput" maxlength="30" placeholder="表示名を入力" />
+        <div class="auth-error" id="profileError"></div>
+        <button class="primary-btn" id="saveProfileBtn">保存する</button>
+      </div>
+    </div>
   </div>
 
   <!-- ルーム作成・参加モーダル -->
@@ -716,7 +831,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      onSnapshot, query, orderBy, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -729,6 +844,7 @@
       measurementId: "G-VLLNHKVX4H"
     };
 
+    const DEFAULT_AVATAR = "./fllwo.png";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -736,9 +852,13 @@
     let isSignupMode = false;
     let roomModalMode = "create";
     let currentUser = null;
+    let myProfile = { name: "", avatar: DEFAULT_AVATAR };
+    let draftAvatar = DEFAULT_AVATAR;
+    let usersMap = new Map(); // uid -> { name, avatar }
     let currentRoom = null;
     let savedRooms = JSON.parse(localStorage.getItem("fllwo_saved_rooms") || "[]");
     let unsubscribeMsgs = null;
+    let unsubscribeUsers = null;
     let latestMessages = [];
     let editingMsgId = null;
 
@@ -759,6 +879,7 @@
     const appEl = document.getElementById("app");
     const roomListEl = document.getElementById("roomList");
     const currentUserLabel = document.getElementById("currentUserLabel");
+    const footerAvatar = document.getElementById("footerAvatar");
     const chatTitleEl = document.getElementById("chatTitle");
     const chatSubEl = document.getElementById("chatSub");
     const messagesEl = document.getElementById("messages");
@@ -770,6 +891,13 @@
     const imageInput = document.getElementById("imageInput");
     const recBtn = document.getElementById("recBtn");
     const recIcon = document.getElementById("recIcon");
+
+    const profileModal = document.getElementById("profileModal");
+    const profilePreviewImg = document.getElementById("profilePreviewImg");
+    const avatarInput = document.getElementById("avatarInput");
+    const profileNameInput = document.getElementById("profileNameInput");
+    const profileError = document.getElementById("profileError");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
 
     const roomModal = document.getElementById("roomModal");
     const roomModalTitle = document.getElementById("roomModalTitle");
@@ -805,6 +933,56 @@
 
     function nowTime() {
       return new Date().toTimeString().slice(0, 5);
+    }
+
+    function resizeImageToDataUrl(file, maxSize, quality, squareCrop = false) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            if (squareCrop) {
+              const side = Math.min(img.width, img.height);
+              const sx = (img.width - side) / 2;
+              const sy = (img.height - side) / 2;
+              canvas.width = maxSize;
+              canvas.height = maxSize;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+            } else {
+              const scale = Math.min(1, maxSize / img.width);
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            }
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyProfileUi() {
+      currentUserLabel.textContent = myProfile.name || "未ログイン";
+      footerAvatar.src = myProfile.avatar || DEFAULT_AVATAR;
+    }
+
+    function getUserInfo(uid, fallbackName = "", fallbackAvatar = "") {
+      const cached = usersMap.get(uid);
+      if (uid === currentUser?.uid) {
+        return {
+          name: myProfile.name || fallbackName || "自分",
+          avatar: myProfile.avatar || DEFAULT_AVATAR
+        };
+      }
+      return {
+        name: cached?.name || fallbackName || "ユーザー",
+        avatar: cached?.avatar || fallbackAvatar || DEFAULT_AVATAR
+      };
     }
 
     async function sha256(text) {
@@ -846,6 +1024,87 @@
       });
     }
 
+    // Profile Modal
+    document.getElementById("openProfileBtn").onclick = () => {
+      if (!currentUser) return;
+      profileError.textContent = "";
+      draftAvatar = myProfile.avatar || DEFAULT_AVATAR;
+      profilePreviewImg.src = draftAvatar;
+      profileNameInput.value = myProfile.name || "";
+      profileModal.classList.add("show");
+    };
+
+    document.getElementById("closeProfileModal").onclick = () => profileModal.classList.remove("show");
+    profileModal.onclick = (e) => { if (e.target === profileModal) profileModal.classList.remove("show"); };
+
+    document.getElementById("pickAvatarBtn").onclick = () => avatarInput.click();
+    avatarInput.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        draftAvatar = await resizeImageToDataUrl(file, 240, 0.8, true);
+        profilePreviewImg.src = draftAvatar;
+        profileError.textContent = "";
+      } catch {
+        profileError.textContent = "画像の読み込みに失敗しました。";
+      }
+      avatarInput.value = "";
+    };
+
+    document.getElementById("resetAvatarBtn").onclick = () => {
+      draftAvatar = DEFAULT_AVATAR;
+      profilePreviewImg.src = draftAvatar;
+    };
+
+    saveProfileBtn.onclick = async () => {
+      if (!currentUser) return;
+      const newName = profileNameInput.value.trim();
+      if (!newName) {
+        profileError.textContent = "表示名を入力してください。";
+        return;
+      }
+      saveProfileBtn.disabled = true;
+      profileError.textContent = "";
+      try {
+        await updateProfile(currentUser, { displayName: newName });
+        await setDoc(doc(db, "users", currentUser.uid), {
+          uid: currentUser.uid,
+          name: newName,
+          avatar: draftAvatar,
+          email: currentUser.email,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        myProfile = { name: newName, avatar: draftAvatar };
+        usersMap.set(currentUser.uid, { name: newName, avatar: draftAvatar });
+        applyProfileUi();
+
+        // 現在のルーム内の自分の過去メッセージの表示名・アイコンも更新
+        const ownMsgs = latestMessages.filter(m => m.senderUid === currentUser.uid);
+        if (currentRoom && ownMsgs.length > 0) {
+          const batch = writeBatch(db);
+          ownMsgs.forEach(m => {
+            const ref = doc(db, "rooms", currentRoom.id, "messages", m.id);
+            const patch = { senderName: newName, senderAvatar: draftAvatar };
+            if (m.reads?.[currentUser.uid]) {
+              patch[`reads.${currentUser.uid}.name`] = newName;
+              patch[`reads.${currentUser.uid}.avatar`] = draftAvatar;
+            }
+            batch.update(ref, patch);
+          });
+          await batch.commit();
+        }
+
+        renderMessages();
+        profileModal.classList.remove("show");
+      } catch (e) {
+        profileError.textContent = e.message;
+      } finally {
+        saveProfileBtn.disabled = false;
+      }
+    };
+
+    // Auth
     tabLogin.onclick = () => {
       isSignupMode = false;
       tabLogin.classList.add("active");
@@ -875,7 +1134,7 @@
           const displayName = name || email.split("@")[0];
           await updateProfile(cred.user, { displayName });
           await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, name: displayName, email, updatedAt: serverTimestamp()
+            uid: cred.user.uid, name: displayName, avatar: DEFAULT_AVATAR, email, updatedAt: serverTimestamp()
           });
         } else {
           await signInWithEmailAndPassword(auth, email, password);
@@ -891,16 +1150,34 @@
       currentUser = user;
       if (!user) {
         authScreen.classList.remove("hidden");
-        currentUserLabel.textContent = "未ログイン";
+        myProfile = { name: "", avatar: DEFAULT_AVATAR };
+        applyProfileUi();
         if (unsubscribeMsgs) unsubscribeMsgs();
+        if (unsubscribeUsers) unsubscribeUsers();
         return;
       }
       authScreen.classList.add("hidden");
-      const displayName = user.displayName || user.email.split("@")[0];
-      currentUserLabel.textContent = displayName;
+
+      const userSnap = await getDoc(doc(db, "users", user.uid));
+      const userData = userSnap.exists() ? userSnap.data() : {};
+      const displayName = userData.name || user.displayName || user.email.split("@")[0];
+      const avatar = userData.avatar || DEFAULT_AVATAR;
+      myProfile = { name: displayName, avatar };
+      applyProfileUi();
+
       await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid, name: displayName, email: user.email, updatedAt: serverTimestamp()
+        uid: user.uid, name: displayName, avatar, email: user.email, updatedAt: serverTimestamp()
       }, { merge: true });
+
+      if (unsubscribeUsers) unsubscribeUsers();
+      unsubscribeUsers = onSnapshot(collection(db, "users"), (snap) => {
+        usersMap.clear();
+        snap.forEach(d => {
+          const data = d.data();
+          usersMap.set(d.id, { name: data.name || "ユーザー", avatar: data.avatar || DEFAULT_AVATAR });
+        });
+        renderMessages();
+      });
 
       renderRooms();
 
@@ -1033,14 +1310,13 @@
 
     async function markVisibleAsRead(roomId) {
       if (!currentUser || document.visibilityState !== "visible") return;
-      const myName = currentUser.displayName || currentUser.email.split("@")[0];
       const time = nowTime();
       for (const msg of latestMessages) {
         if (msg.unsent) continue;
         const reads = msg.reads || {};
         if (!reads[currentUser.uid]) {
           await updateDoc(doc(db, "rooms", roomId, "messages", msg.id), {
-            [`reads.${currentUser.uid}`]: { name: myName, time }
+            [`reads.${currentUser.uid}`]: { name: myProfile.name, avatar: myProfile.avatar, time }
           });
         }
       }
@@ -1061,6 +1337,7 @@
 
       latestMessages.forEach(msg => {
         const isMe = currentUser && msg.senderUid === currentUser.uid;
+        const sender = getUserInfo(msg.senderUid, msg.senderName, msg.senderAvatar);
         const readerEntries = Object.entries(msg.reads || {}).filter(([uid]) => uid !== msg.senderUid);
         const row = document.createElement("div");
         row.className = `msg-row ${isMe ? "me" : "other"}`;
@@ -1083,9 +1360,9 @@
           </div>` : "";
 
         row.innerHTML = `
-          ${!isMe ? `<div class="avatar" style="width:34px;height:34px;font-size:12px;">${escapeHtml((msg.senderName || "?")[0])}</div>` : ""}
+          ${!isMe ? `<div class="avatar" style="width:34px;height:34px;"><img src="${escapeHtml(sender.avatar)}" alt="${escapeHtml(sender.name)}" /></div>` : ""}
           <div class="msg-content">
-            ${!isMe ? `<div class="msg-sender">${escapeHtml(msg.senderName || "")}</div>` : ""}
+            ${!isMe ? `<div class="msg-sender">${escapeHtml(sender.name)}</div>` : ""}
             ${actionsHtml}
             <div class="bubble-wrap">
               <div class="bubble ${msg.unsent ? "unsent" : ""}">${bodyHtml}</div>
@@ -1127,9 +1404,18 @@
           if (!msg) return;
           const entries = Object.entries(msg.reads || {}).filter(([uid]) => uid !== msg.senderUid);
           readModalTitle.textContent = `既読メンバー (${entries.length})`;
-          readModalBody.innerHTML = entries.map(([, info]) => `
-            <div class="reader-item"><span>${escapeHtml(info.name)}</span><span style="color:var(--accent);font-weight:700;">既読 ${escapeHtml(info.time)}</span></div>
-          `).join("");
+          readModalBody.innerHTML = entries.map(([uid, info]) => {
+            const u = getUserInfo(uid, info.name, info.avatar);
+            return `
+              <div class="reader-item">
+                <div class="reader-user">
+                  <div class="avatar" style="width:28px;height:28px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div>
+                  <span>${escapeHtml(u.name)}</span>
+                </div>
+                <span style="color:var(--accent);font-weight:700;">既読 ${escapeHtml(info.time)}</span>
+              </div>
+            `;
+          }).join("");
           readModal.classList.add("show");
         };
       });
@@ -1168,37 +1454,37 @@
         cancelEdit();
         return;
       }
-      const displayName = currentUser.displayName || currentUser.email.split("@")[0];
       await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-        senderUid: currentUser.uid, senderName: displayName, kind: "text", text,
-        time: nowTime(), reads: {}, edited: false, unsent: false, createdAt: serverTimestamp()
+        senderUid: currentUser.uid,
+        senderName: myProfile.name,
+        senderAvatar: myProfile.avatar,
+        kind: "text",
+        text,
+        time: nowTime(),
+        reads: {},
+        edited: false,
+        unsent: false,
+        createdAt: serverTimestamp()
       });
       msgInput.value = "";
     }
 
     imgBtn.onclick = () => imageInput.click();
-    imageInput.onchange = (e) => {
+    imageInput.onchange = async (e) => {
       const file = e.target.files[0];
       if (!file || !currentUser || !currentRoom) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 800 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const displayName = currentUser.displayName || currentUser.email.split("@")[0];
-          await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-            senderUid: currentUser.uid, senderName: displayName, kind: "image",
-            dataUrl: canvas.toDataURL("image/jpeg", 0.72),
-            time: nowTime(), reads: {}, unsent: false, createdAt: serverTimestamp()
-          });
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await resizeImageToDataUrl(file, 800, 0.72, false);
+      await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
+        senderUid: currentUser.uid,
+        senderName: myProfile.name,
+        senderAvatar: myProfile.avatar,
+        kind: "image",
+        dataUrl,
+        time: nowTime(),
+        reads: {},
+        unsent: false,
+        createdAt: serverTimestamp()
+      });
       imageInput.value = "";
     };
 
@@ -1222,10 +1508,17 @@
           const duration = `0:${String(secs).padStart(2, "0")}`;
           const reader = new FileReader();
           reader.onload = async () => {
-            const displayName = currentUser.displayName || currentUser.email.split("@")[0];
             await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-              senderUid: currentUser.uid, senderName: displayName, kind: "voice",
-              dataUrl: reader.result, duration, time: nowTime(), reads: {}, unsent: false, createdAt: serverTimestamp()
+              senderUid: currentUser.uid,
+              senderName: myProfile.name,
+              senderAvatar: myProfile.avatar,
+              kind: "voice",
+              dataUrl: reader.result,
+              duration,
+              time: nowTime(),
+              reads: {},
+              unsent: false,
+              createdAt: serverTimestamp()
             });
           };
           reader.readAsDataURL(blob);
