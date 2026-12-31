@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>fllwo</title>
+  <link rel="icon" type="image/png" href="./fllwo.png" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -51,6 +52,33 @@
       overflow: hidden;
     }
 
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .auth-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .icon-img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: block;
+    }
+
+    body.dark .icon-img.invert-dark {
+      filter: invert(1);
+    }
+
     /* Auth Screen */
     .auth-screen {
       position: fixed;
@@ -84,14 +112,6 @@
       gap: 10px;
       font-size: 26px;
       font-weight: 800;
-    }
-
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(6, 199, 85, 0.6);
     }
 
     .auth-tabs {
@@ -196,14 +216,15 @@
       background: transparent;
       border: none;
       color: var(--text-main);
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       font-size: 17px;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover { background: var(--hover); }
@@ -474,7 +495,10 @@
       cursor: pointer;
     }
 
-    .rec-btn.recording { background: var(--danger); color: #fff; }
+    .rec-btn.recording {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -554,7 +578,10 @@
   <!-- ログイン / 新規登録 -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
-      <div class="auth-brand"><span class="brand-dot"></span><span>fllwo</span></div>
+      <div class="auth-brand">
+        <img src="./fllwo.png" alt="fllwo" class="auth-logo" />
+        <span>fllwo</span>
+      </div>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabLogin">ログイン</button>
         <button class="auth-tab" id="tabSignup">新規登録</button>
@@ -571,7 +598,10 @@
   <div class="app" id="app">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="brand"><span class="brand-dot"></span><span>fllwo</span></div>
+        <div class="brand">
+          <img src="./fllwo.png" alt="fllwo" class="brand-logo" />
+          <span>fllwo</span>
+        </div>
         <button class="icon-btn" id="themeBtn" title="テーマ切替">🌙</button>
       </div>
 
@@ -617,8 +647,12 @@
 
       <div class="input-bar">
         <input type="file" id="imageInput" accept="image/*" hidden />
-        <button class="icon-btn" id="imgBtn" title="画像送信">🖼️</button>
-        <button class="icon-btn rec-btn" id="recBtn" title="音声録音・送信">🎤</button>
+        <button class="icon-btn" id="imgBtn" title="画像送信">
+          <img src="./photo.png" alt="画像送信" class="icon-img invert-dark" />
+        </button>
+        <button class="icon-btn rec-btn" id="recBtn" title="音声録音・送信">
+          <img id="recIcon" src="./mike.png" alt="音声録音" class="icon-img invert-dark" />
+        </button>
         <input type="text" id="msgInput" placeholder="メッセージを入力..." disabled />
         <button class="send-btn" id="sendBtn" disabled>送信</button>
       </div>
@@ -700,9 +734,9 @@
     const db = getFirestore(app);
 
     let isSignupMode = false;
-    let roomModalMode = "create"; // "create" | "join"
+    let roomModalMode = "create";
     let currentUser = null;
-    let currentRoom = null; // { id, name, passHash, passPlain? }
+    let currentRoom = null;
     let savedRooms = JSON.parse(localStorage.getItem("fllwo_saved_rooms") || "[]");
     let unsubscribeMsgs = null;
     let latestMessages = [];
@@ -713,7 +747,6 @@
     let isRecording = false;
     let recStartTime = 0;
 
-    // DOM
     const authScreen = document.getElementById("authScreen");
     const tabLogin = document.getElementById("tabLogin");
     const tabSignup = document.getElementById("tabSignup");
@@ -736,6 +769,7 @@
     const imgBtn = document.getElementById("imgBtn");
     const imageInput = document.getElementById("imageInput");
     const recBtn = document.getElementById("recBtn");
+    const recIcon = document.getElementById("recIcon");
 
     const roomModal = document.getElementById("roomModal");
     const roomModalTitle = document.getElementById("roomModalTitle");
@@ -755,6 +789,13 @@
     const readModalBody = document.getElementById("readModalBody");
     const imgModal = document.getElementById("imgModal");
     const lightboxImg = document.getElementById("lightboxImg");
+
+    function setRecordingUi(recording) {
+      isRecording = recording;
+      recBtn.classList.toggle("recording", recording);
+      recIcon.src = recording ? "./Stop.png" : "./mike.png";
+      recIcon.classList.toggle("invert-dark", !recording);
+    }
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({
@@ -805,7 +846,6 @@
       });
     }
 
-    // Auth
     tabLogin.onclick = () => {
       isSignupMode = false;
       tabLogin.classList.add("active");
@@ -864,7 +904,6 @@
 
       renderRooms();
 
-      // 招待リンク（?room=...&pass=...）があれば自動参加を試行
       const params = new URLSearchParams(location.search);
       const inviteRoom = params.get("room");
       const invitePass = params.get("pass") || "";
@@ -875,7 +914,6 @@
       }
     });
 
-    // Room Modal
     function openRoomModal(mode) {
       roomModalMode = mode;
       roomModalError.textContent = "";
@@ -920,12 +958,8 @@
           return;
         }
         await setDoc(roomRef, {
-          id: roomId,
-          name,
-          passHash,
-          hasPass: Boolean(pass),
-          ownerUid: currentUser.uid,
-          createdAt: serverTimestamp()
+          id: roomId, name, passHash, hasPass: Boolean(pass),
+          ownerUid: currentUser.uid, createdAt: serverTimestamp()
         });
         const roomObj = { id: roomId, name, hasPass: Boolean(pass), passPlain: pass };
         upsertSavedRoom(roomObj);
@@ -975,7 +1009,6 @@
       });
     }
 
-    // Share Link & QR
     document.getElementById("shareBtn").onclick = () => {
       if (!currentRoom) return;
       const url = new URL(location.href);
@@ -998,7 +1031,6 @@
     };
     document.getElementById("closeShareModal").onclick = () => shareModal.classList.remove("show");
 
-    // Read Receipts
     async function markVisibleAsRead(roomId) {
       if (!currentUser || document.visibilityState !== "visible") return;
       const myName = currentUser.displayName || currentUser.email.split("@")[0];
@@ -1173,8 +1205,7 @@
     recBtn.onclick = async () => {
       if (!currentUser || !currentRoom) return;
       if (isRecording) {
-        isRecording = false;
-        recBtn.classList.remove("recording");
+        setRecordingUi(false);
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
         return;
       }
@@ -1182,8 +1213,7 @@
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
         recStartTime = Date.now();
-        isRecording = true;
-        recBtn.classList.add("recording");
+        setRecordingUi(true);
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
         mediaRecorder.onstop = () => {
@@ -1203,6 +1233,7 @@
         };
         mediaRecorder.start();
       } catch {
+        setRecordingUi(false);
         alert("マイクの使用が許可されていません。");
       }
     };
