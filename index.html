@@ -563,7 +563,7 @@
       color: var(--text-main);
       border-radius: 16px;
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       overflow: hidden;
       box-shadow: var(--shadow);
     }
@@ -593,12 +593,19 @@
     }
 
     .profile-preview-avatar {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       overflow: hidden;
       border: 2px solid var(--border);
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 20px;
     }
 
     .profile-preview-avatar img {
@@ -612,6 +619,46 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .owner-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(6, 199, 85, 0.14);
+      padding: 2px 7px;
+      border-radius: 8px;
+      flex-shrink: 0;
     }
 
     .qr-wrap {
@@ -711,12 +758,14 @@
       <header class="chat-header">
         <div class="chat-header-left">
           <button class="icon-btn menu-btn" id="menuBtn">☰</button>
-          <div>
+          <div class="avatar" id="headerRoomAvatar" style="width:36px;height:36px;display:none;"></div>
+          <div style="min-width:0;">
             <div class="chat-title" id="chatTitle">ルーム未選択</div>
             <div class="chat-sub" id="chatSub">作成またはリンク/IDで参加してください</div>
           </div>
         </div>
         <div class="chat-header-right">
+          <button class="icon-btn" id="roomSettingsBtn" title="ルーム設定・メンバー確認">⚙️</button>
           <button class="icon-btn" id="shareBtn" title="リンク・QR共有">🔗</button>
         </div>
       </header>
@@ -766,10 +815,40 @@
             <button class="secondary-btn" id="resetAvatarBtn">初期に戻す</button>
           </div>
         </div>
-        <label style="font-size:12px;color:var(--text-sub);font-weight:700;">表示名</label>
+        <label class="section-label">表示名</label>
         <input type="text" id="profileNameInput" maxlength="30" placeholder="表示名を入力" />
         <div class="auth-error" id="profileError"></div>
         <button class="primary-btn" id="saveProfileBtn">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ルーム設定・メンバー確認モーダル -->
+  <div class="modal-backdrop" id="roomSettingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>ルーム設定・メンバー</span>
+        <button class="icon-btn" id="closeRoomSettingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-preview-row">
+          <div class="profile-preview-avatar" id="roomIconPreviewWrap">
+            <span id="roomIconFallback">RM</span>
+            <img id="roomIconPreviewImg" src="" alt="ルームアイコン" style="display:none;" />
+          </div>
+          <div class="profile-btn-group">
+            <input type="file" id="roomIconInput" accept="image/*" hidden />
+            <button class="secondary-btn" id="pickRoomIconBtn">アイコン変更</button>
+            <button class="secondary-btn" id="resetRoomIconBtn">頭文字に戻す</button>
+          </div>
+        </div>
+        <label class="section-label">ルーム名</label>
+        <input type="text" id="editRoomNameInput" maxlength="40" placeholder="ルーム名を入力" />
+        <div class="auth-error" id="roomSettingsError"></div>
+        <button class="primary-btn" id="saveRoomSettingsBtn">ルーム情報を保存</button>
+
+        <div class="section-label" style="margin-top:8px;">メンバー一覧 (<span id="roomMemberCount">0</span>)</div>
+        <div class="member-list" id="roomMemberList"></div>
       </div>
     </div>
   </div>
@@ -800,6 +879,7 @@
       </div>
       <div class="modal-body">
         <div style="font-size:12.5px;color:var(--text-sub);">ルームID: <strong id="shareRoomId"></strong></div>
+        <div style="font-size:11.5px;color:var(--text-sub);">※安全のためリンクにはパスワードを含めません。鍵付きルームは別でパスワードを伝えてください。</div>
         <div class="qr-wrap"><div id="qrContainer"></div></div>
         <input type="text" id="shareUrlInput" readonly />
         <button class="primary-btn" id="copyShareUrlBtn">招待リンクをコピー</button>
@@ -831,7 +911,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc,
-      onSnapshot, query, orderBy, serverTimestamp, writeBatch
+      onSnapshot, query, orderBy, serverTimestamp, writeBatch, arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -854,10 +934,12 @@
     let currentUser = null;
     let myProfile = { name: "", avatar: DEFAULT_AVATAR };
     let draftAvatar = DEFAULT_AVATAR;
-    let usersMap = new Map(); // uid -> { name, avatar }
+    let draftRoomIcon = "";
+    let usersMap = new Map();
     let currentRoom = null;
     let savedRooms = JSON.parse(localStorage.getItem("fllwo_saved_rooms") || "[]");
     let unsubscribeMsgs = null;
+    let unsubscribeRoomDoc = null;
     let unsubscribeUsers = null;
     let latestMessages = [];
     let editingMsgId = null;
@@ -880,6 +962,7 @@
     const roomListEl = document.getElementById("roomList");
     const currentUserLabel = document.getElementById("currentUserLabel");
     const footerAvatar = document.getElementById("footerAvatar");
+    const headerRoomAvatar = document.getElementById("headerRoomAvatar");
     const chatTitleEl = document.getElementById("chatTitle");
     const chatSubEl = document.getElementById("chatSub");
     const messagesEl = document.getElementById("messages");
@@ -898,6 +981,16 @@
     const profileNameInput = document.getElementById("profileNameInput");
     const profileError = document.getElementById("profileError");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
+
+    const roomSettingsModal = document.getElementById("roomSettingsModal");
+    const roomIconFallback = document.getElementById("roomIconFallback");
+    const roomIconPreviewImg = document.getElementById("roomIconPreviewImg");
+    const roomIconInput = document.getElementById("roomIconInput");
+    const editRoomNameInput = document.getElementById("editRoomNameInput");
+    const roomSettingsError = document.getElementById("roomSettingsError");
+    const saveRoomSettingsBtn = document.getElementById("saveRoomSettingsBtn");
+    const roomMemberCount = document.getElementById("roomMemberCount");
+    const roomMemberList = document.getElementById("roomMemberList");
 
     const roomModal = document.getElementById("roomModal");
     const roomModalTitle = document.getElementById("roomModalTitle");
@@ -933,6 +1026,10 @@
 
     function nowTime() {
       return new Date().toTimeString().slice(0, 5);
+    }
+
+    function roomInitials(name, id) {
+      return (name || id || "RM").slice(0, 2).toUpperCase();
     }
 
     function resizeImageToDataUrl(file, maxSize, quality, squareCrop = false) {
@@ -971,6 +1068,24 @@
       footerAvatar.src = myProfile.avatar || DEFAULT_AVATAR;
     }
 
+    function applyRoomHeaderUi() {
+      if (!currentRoom) {
+        headerRoomAvatar.style.display = "none";
+        chatTitleEl.textContent = "ルーム未選択";
+        chatSubEl.textContent = "作成またはリンク/IDで参加してください";
+        return;
+      }
+      headerRoomAvatar.style.display = "flex";
+      if (currentRoom.icon) {
+        headerRoomAvatar.innerHTML = `<img src="${escapeHtml(currentRoom.icon)}" alt="room icon" />`;
+      } else {
+        headerRoomAvatar.textContent = roomInitials(currentRoom.name, currentRoom.id);
+      }
+      chatTitleEl.textContent = currentRoom.name || currentRoom.id;
+      const memberCount = Array.isArray(currentRoom.memberUids) ? currentRoom.memberUids.length : 1;
+      chatSubEl.textContent = `ID: ${currentRoom.id} ・ メンバー ${memberCount}人${currentRoom.hasPass ? " 🔒" : ""}`;
+    }
+
     function getUserInfo(uid, fallbackName = "", fallbackAvatar = "") {
       const cached = usersMap.get(uid);
       if (uid === currentUser?.uid) {
@@ -996,9 +1111,17 @@
     }
 
     function upsertSavedRoom(room) {
-      const idx = savedRooms.findIndex(r => r.id === room.id);
-      if (idx >= 0) savedRooms[idx] = { ...savedRooms[idx], ...room };
-      else savedRooms.unshift(room);
+      const cleanRoom = {
+        id: room.id,
+        name: room.name || room.id,
+        icon: room.icon || "",
+        hasPass: Boolean(room.hasPass),
+        ownerUid: room.ownerUid || "",
+        memberUids: Array.isArray(room.memberUids) ? room.memberUids : []
+      };
+      const idx = savedRooms.findIndex(r => r.id === cleanRoom.id);
+      if (idx >= 0) savedRooms[idx] = { ...savedRooms[idx], ...cleanRoom };
+      else savedRooms.unshift(cleanRoom);
       saveRoomsList();
       renderRooms();
     }
@@ -1007,10 +1130,13 @@
       roomListEl.innerHTML = "";
       savedRooms.forEach(room => {
         const active = currentRoom && currentRoom.id === room.id;
+        const avatarHtml = room.icon
+          ? `<img src="${escapeHtml(room.icon)}" alt="${escapeHtml(room.name)}" />`
+          : escapeHtml(roomInitials(room.name, room.id));
         const div = document.createElement("div");
         div.className = `room-item ${active ? "active" : ""}`;
         div.innerHTML = `
-          <div class="avatar">${escapeHtml((room.name || room.id).slice(0, 2).toUpperCase())}</div>
+          <div class="avatar">${avatarHtml}</div>
           <div>
             <div class="room-name">${escapeHtml(room.name || room.id)}</div>
             <div class="room-sub">ID: ${escapeHtml(room.id)} ${room.hasPass ? "🔒" : ""}</div>
@@ -1023,6 +1149,106 @@
         roomListEl.appendChild(div);
       });
     }
+
+    function renderRoomMembersModal() {
+      if (!currentRoom) return;
+      const uids = new Set(Array.isArray(currentRoom.memberUids) ? currentRoom.memberUids : []);
+      if (currentRoom.ownerUid) uids.add(currentRoom.ownerUid);
+      latestMessages.forEach(m => { if (m.senderUid) uids.add(m.senderUid); });
+      const list = Array.from(uids);
+
+      roomMemberCount.textContent = list.length;
+      roomMemberList.innerHTML = list.map(uid => {
+        const msgFallback = latestMessages.find(m => m.senderUid === uid);
+        const u = getUserInfo(uid, msgFallback?.senderName, msgFallback?.senderAvatar);
+        const isOwner = currentRoom.ownerUid === uid;
+        return `
+          <div class="member-item">
+            <div class="member-left">
+              <div class="avatar" style="width:32px;height:32px;">
+                <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" />
+              </div>
+              <span>${escapeHtml(u.name)}${uid === currentUser?.uid ? "（自分）" : ""}</span>
+            </div>
+            ${isOwner ? `<span class="owner-badge">作成者</span>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateRoomIconPreview() {
+      if (draftRoomIcon) {
+        roomIconPreviewImg.src = draftRoomIcon;
+        roomIconPreviewImg.style.display = "block";
+        roomIconFallback.style.display = "none";
+      } else {
+        roomIconPreviewImg.style.display = "none";
+        roomIconFallback.style.display = "block";
+        roomIconFallback.textContent = roomInitials(editRoomNameInput.value.trim() || currentRoom?.name, currentRoom?.id);
+      }
+    }
+
+    // Room Settings Modal
+    document.getElementById("roomSettingsBtn").onclick = () => {
+      if (!currentRoom) return;
+      roomSettingsError.textContent = "";
+      editRoomNameInput.value = currentRoom.name || currentRoom.id;
+      draftRoomIcon = currentRoom.icon || "";
+      updateRoomIconPreview();
+      renderRoomMembersModal();
+      roomSettingsModal.classList.add("show");
+    };
+
+    document.getElementById("closeRoomSettingsModal").onclick = () => roomSettingsModal.classList.remove("show");
+    roomSettingsModal.onclick = (e) => { if (e.target === roomSettingsModal) roomSettingsModal.classList.remove("show"); };
+
+    document.getElementById("pickRoomIconBtn").onclick = () => roomIconInput.click();
+    roomIconInput.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        draftRoomIcon = await resizeImageToDataUrl(file, 240, 0.8, true);
+        updateRoomIconPreview();
+        roomSettingsError.textContent = "";
+      } catch {
+        roomSettingsError.textContent = "画像の読み込みに失敗しました。";
+      }
+      roomIconInput.value = "";
+    };
+
+    document.getElementById("resetRoomIconBtn").onclick = () => {
+      draftRoomIcon = "";
+      updateRoomIconPreview();
+    };
+
+    editRoomNameInput.addEventListener("input", () => {
+      if (!draftRoomIcon) updateRoomIconPreview();
+    });
+
+    saveRoomSettingsBtn.onclick = async () => {
+      if (!currentRoom) return;
+      const newName = editRoomNameInput.value.trim();
+      if (!newName) {
+        roomSettingsError.textContent = "ルーム名を入力してください。";
+        return;
+      }
+      saveRoomSettingsBtn.disabled = true;
+      roomSettingsError.textContent = "";
+      try {
+        await updateDoc(doc(db, "rooms", currentRoom.id), {
+          name: newName,
+          icon: draftRoomIcon
+        });
+        currentRoom = { ...currentRoom, name: newName, icon: draftRoomIcon };
+        upsertSavedRoom(currentRoom);
+        applyRoomHeaderUi();
+        roomSettingsModal.classList.remove("show");
+      } catch (e) {
+        roomSettingsError.textContent = e.message;
+      } finally {
+        saveRoomSettingsBtn.disabled = false;
+      }
+    };
 
     // Profile Modal
     document.getElementById("openProfileBtn").onclick = () => {
@@ -1068,18 +1294,14 @@
       try {
         await updateProfile(currentUser, { displayName: newName });
         await setDoc(doc(db, "users", currentUser.uid), {
-          uid: currentUser.uid,
-          name: newName,
-          avatar: draftAvatar,
-          email: currentUser.email,
-          updatedAt: serverTimestamp()
+          uid: currentUser.uid, name: newName, avatar: draftAvatar,
+          email: currentUser.email, updatedAt: serverTimestamp()
         }, { merge: true });
 
         myProfile = { name: newName, avatar: draftAvatar };
         usersMap.set(currentUser.uid, { name: newName, avatar: draftAvatar });
         applyProfileUi();
 
-        // 現在のルーム内の自分の過去メッセージの表示名・アイコンも更新
         const ownMsgs = latestMessages.filter(m => m.senderUid === currentUser.uid);
         if (currentRoom && ownMsgs.length > 0) {
           const batch = writeBatch(db);
@@ -1153,6 +1375,7 @@
         myProfile = { name: "", avatar: DEFAULT_AVATAR };
         applyProfileUi();
         if (unsubscribeMsgs) unsubscribeMsgs();
+        if (unsubscribeRoomDoc) unsubscribeRoomDoc();
         if (unsubscribeUsers) unsubscribeUsers();
         return;
       }
@@ -1177,21 +1400,27 @@
           usersMap.set(d.id, { name: data.name || "ユーザー", avatar: data.avatar || DEFAULT_AVATAR });
         });
         renderMessages();
+        if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
       });
 
       renderRooms();
 
+      // URLに?room=がある場合（パスワードはURLに含めない）
       const params = new URLSearchParams(location.search);
       const inviteRoom = params.get("room");
-      const invitePass = params.get("pass") || "";
       if (inviteRoom) {
-        await joinExistingRoom(inviteRoom, invitePass);
+        const snap = await getDoc(doc(db, "rooms", inviteRoom));
+        if (snap.exists() && snap.data().passHash) {
+          openRoomModal("join", inviteRoom);
+        } else {
+          await joinExistingRoom(inviteRoom, "");
+        }
       } else if (savedRooms.length > 0) {
         enterRoom(savedRooms[0]);
       }
     });
 
-    function openRoomModal(mode) {
+    function openRoomModal(mode, prefillRoomId = "") {
       roomModalMode = mode;
       roomModalError.textContent = "";
       modalRoomPass.value = "";
@@ -1206,7 +1435,7 @@
         roomModalTitle.textContent = "IDとパスワードで参加";
         modalRoomName.style.display = "none";
         modalRoomId.placeholder = "ルームIDを入力";
-        modalRoomId.value = "";
+        modalRoomId.value = prefillRoomId;
         roomModalSubmit.textContent = "参加する";
       }
       roomModal.classList.add("show");
@@ -1235,10 +1464,13 @@
           return;
         }
         await setDoc(roomRef, {
-          id: roomId, name, passHash, hasPass: Boolean(pass),
-          ownerUid: currentUser.uid, createdAt: serverTimestamp()
+          id: roomId, name, icon: "", passHash, hasPass: Boolean(pass),
+          ownerUid: currentUser.uid, memberUids: [currentUser.uid], createdAt: serverTimestamp()
         });
-        const roomObj = { id: roomId, name, hasPass: Boolean(pass), passPlain: pass };
+        const roomObj = {
+          id: roomId, name, icon: "", hasPass: Boolean(pass),
+          ownerUid: currentUser.uid, memberUids: [currentUser.uid]
+        };
         upsertSavedRoom(roomObj);
         enterRoom(roomObj);
         roomModal.classList.remove("show");
@@ -1255,14 +1487,23 @@
     };
 
     async function joinExistingRoom(roomId, pass) {
-      const snap = await getDoc(doc(db, "rooms", roomId));
+      const ref = doc(db, "rooms", roomId);
+      const snap = await getDoc(ref);
       if (!snap.exists()) return false;
       const data = snap.data();
       if (data.passHash) {
         const inputHash = await sha256(pass);
         if (inputHash !== data.passHash) return false;
       }
-      const roomObj = { id: roomId, name: data.name || roomId, hasPass: Boolean(data.passHash), passPlain: pass };
+      await updateDoc(ref, { memberUids: arrayUnion(currentUser.uid) });
+      const roomObj = {
+        id: roomId,
+        name: data.name || roomId,
+        icon: data.icon || "",
+        hasPass: Boolean(data.passHash),
+        ownerUid: data.ownerUid || "",
+        memberUids: Array.from(new Set([...(data.memberUids || []), currentUser.uid]))
+      };
       upsertSavedRoom(roomObj);
       enterRoom(roomObj);
       return true;
@@ -1271,11 +1512,27 @@
     function enterRoom(room) {
       currentRoom = room;
       cancelEdit();
-      chatTitleEl.textContent = room.name || room.id;
-      chatSubEl.textContent = `ID: ${room.id}${room.hasPass ? " ・ パスワード保護あり" : ""}`;
       msgInput.disabled = false;
       sendBtn.disabled = false;
+      applyRoomHeaderUi();
       renderRooms();
+
+      if (unsubscribeRoomDoc) unsubscribeRoomDoc();
+      unsubscribeRoomDoc = onSnapshot(doc(db, "rooms", room.id), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        currentRoom = {
+          id: room.id,
+          name: d.name || room.id,
+          icon: d.icon || "",
+          hasPass: Boolean(d.passHash || d.hasPass),
+          ownerUid: d.ownerUid || "",
+          memberUids: Array.isArray(d.memberUids) ? d.memberUids : []
+        };
+        upsertSavedRoom(currentRoom);
+        applyRoomHeaderUi();
+        if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
+      });
 
       if (unsubscribeMsgs) unsubscribeMsgs();
       const q = query(collection(db, "rooms", room.id, "messages"), orderBy("createdAt", "asc"));
@@ -1290,8 +1547,7 @@
       if (!currentRoom) return;
       const url = new URL(location.href);
       url.searchParams.set("room", currentRoom.id);
-      if (currentRoom.passPlain) url.searchParams.set("pass", currentRoom.passPlain);
-      else url.searchParams.delete("pass");
+      url.searchParams.delete("pass"); // 安全のためパスワードはURLに含めない
 
       shareRoomIdEl.textContent = currentRoom.id;
       shareUrlInput.value = url.toString();
