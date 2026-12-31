@@ -820,7 +820,7 @@
           </div>
           <div class="profile-trigger-text">
             <span class="profile-name" id="currentUserLabel">未ログイン</span>
-            <span class="profile-hint">名前・アイコンを変更</span>
+            <span class="profile-hint">名前・アイコン・パスワード</span>
           </div>
         </button>
         <button class="logout-btn" id="logoutBtn">ログアウト</button>
@@ -903,6 +903,13 @@
         </div>
         <label class="section-label">表示名</label>
         <input type="text" id="profileNameInput" maxlength="30" placeholder="表示名を入力" />
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+        <label class="section-label">パスワード変更（任意）</label>
+        <input type="password" id="currentPasswordInput" autocomplete="current-password" placeholder="現在のパスワード" />
+        <input type="password" id="newPasswordInput" autocomplete="new-password" placeholder="新しいパスワード（6文字以上）" />
+        <input type="password" id="confirmPasswordInput" autocomplete="new-password" placeholder="新しいパスワード（確認）" />
+
         <div class="auth-error" id="profileError"></div>
         <button class="primary-btn" id="saveProfileBtn">保存する</button>
       </div>
@@ -998,7 +1005,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-      signInWithEmailAndPassword, updateProfile, signOut
+      signInWithEmailAndPassword, updateProfile, signOut,
+      EmailAuthProvider, reauthenticateWithCredential, updatePassword
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
@@ -1081,6 +1089,9 @@
     const profilePreviewImg = document.getElementById("profilePreviewImg");
     const avatarInput = document.getElementById("avatarInput");
     const profileNameInput = document.getElementById("profileNameInput");
+    const currentPasswordInput = document.getElementById("currentPasswordInput");
+    const newPasswordInput = document.getElementById("newPasswordInput");
+    const confirmPasswordInput = document.getElementById("confirmPasswordInput");
     const profileError = document.getElementById("profileError");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
 
@@ -1530,6 +1541,9 @@
       draftAvatar = myProfile.avatar || DEFAULT_AVATAR;
       profilePreviewImg.src = draftAvatar;
       profileNameInput.value = myProfile.name || "";
+      currentPasswordInput.value = "";
+      newPasswordInput.value = "";
+      confirmPasswordInput.value = "";
       profileModal.classList.add("show");
     };
 
@@ -1565,6 +1579,31 @@
       saveProfileBtn.disabled = true;
       profileError.textContent = "";
       try {
+        const curPass = currentPasswordInput.value;
+        const nextPass = newPasswordInput.value;
+        const confPass = confirmPasswordInput.value;
+
+        if (curPass || nextPass || confPass) {
+          if (!curPass) {
+            profileError.textContent = "パスワードを変更するには現在のパスワードが必要です。";
+            saveProfileBtn.disabled = false;
+            return;
+          }
+          if (nextPass.length < 6) {
+            profileError.textContent = "新しいパスワードは6文字以上で入力してください。";
+            saveProfileBtn.disabled = false;
+            return;
+          }
+          if (nextPass !== confPass) {
+            profileError.textContent = "新しいパスワードと確認用が一致しません。";
+            saveProfileBtn.disabled = false;
+            return;
+          }
+          const cred = EmailAuthProvider.credential(currentUser.email, curPass);
+          await reauthenticateWithCredential(currentUser, cred);
+          await updatePassword(currentUser, nextPass);
+        }
+
         await updateProfile(currentUser, { displayName: newName });
         await setDoc(doc(db, "users", currentUser.uid), {
           uid: currentUser.uid, name: newName, avatar: draftAvatar,
@@ -1592,6 +1631,7 @@
 
         renderMessages();
         profileModal.classList.remove("show");
+        if (nextPass) alert("プロフィールとパスワードを更新しました。");
       } catch (e) {
         profileError.textContent = e.message;
       } finally {
