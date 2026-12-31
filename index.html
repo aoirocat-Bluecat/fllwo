@@ -161,6 +161,22 @@
       cursor: pointer;
     }
 
+    .danger-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--danger);
+      border-radius: 11px;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .danger-btn:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
     .secondary-btn {
       padding: 9px 12px;
       border: 1px solid var(--border);
@@ -278,6 +294,28 @@
 
     .room-name { font-weight: 700; font-size: 14.5px; }
     .room-sub { font-size: 11.5px; color: var(--text-sub); }
+
+    .contact-bar {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .contact-bar a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact-bar a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
 
     .sidebar-footer {
       padding: 10px 14px;
@@ -661,6 +699,15 @@
       flex-shrink: 0;
     }
 
+    .danger-zone {
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .qr-wrap {
       display: flex;
       justify-content: center;
@@ -739,6 +786,13 @@
       </div>
 
       <div class="room-list" id="roomList"></div>
+
+     <div class="contact-bar">
+        <span>お問い合わせ:</span>
+        <a href="https://x.com/fllwo_Official" target="_blank" rel="noopener noreferrer">X (@fllwo_Official)</a>
+        <span>/</span>
+        <a id="supportMailLink" href="mailto:fllwo.official@gmail.com">Gmail</a>
+      </div>
 
       <div class="sidebar-footer">
         <button class="profile-trigger" id="openProfileBtn" title="プロフィール編集">
@@ -849,6 +903,11 @@
 
         <div class="section-label" style="margin-top:8px;">メンバー一覧 (<span id="roomMemberCount">0</span>)</div>
         <div class="member-list" id="roomMemberList"></div>
+
+        <div class="danger-zone">
+          <button class="danger-btn" id="leaveRoomBtn">このルームから退出</button>
+          <button class="danger-btn" id="deleteRoomBtn" style="display:none;">このルームを完全に削除</button>
+        </div>
       </div>
     </div>
   </div>
@@ -910,9 +969,11 @@
       signInWithEmailAndPassword, updateProfile, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc,
-      onSnapshot, query, orderBy, serverTimestamp, writeBatch, arrayUnion
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp, writeBatch, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+   const SUPPORT_EMAIL = "fllwo.official@gmail.com";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCf1gEFvcdgIX7bdfay_Cc3GmEp-p_viTI",
@@ -928,6 +989,8 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    document.getElementById("supportMailLink").href = `mailto:${SUPPORT_EMAIL}`;
 
     let isSignupMode = false;
     let roomModalMode = "create";
@@ -991,6 +1054,8 @@
     const saveRoomSettingsBtn = document.getElementById("saveRoomSettingsBtn");
     const roomMemberCount = document.getElementById("roomMemberCount");
     const roomMemberList = document.getElementById("roomMemberList");
+    const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+    const deleteRoomBtn = document.getElementById("deleteRoomBtn");
 
     const roomModal = document.getElementById("roomModal");
     const roomModalTitle = document.getElementById("roomModalTitle");
@@ -1084,6 +1149,25 @@
       chatTitleEl.textContent = currentRoom.name || currentRoom.id;
       const memberCount = Array.isArray(currentRoom.memberUids) ? currentRoom.memberUids.length : 1;
       chatSubEl.textContent = `ID: ${currentRoom.id} ・ メンバー ${memberCount}人${currentRoom.hasPass ? " 🔒" : ""}`;
+    }
+
+    function clearActiveRoom() {
+      if (unsubscribeMsgs) { unsubscribeMsgs(); unsubscribeMsgs = null; }
+      if (unsubscribeRoomDoc) { unsubscribeRoomDoc(); unsubscribeRoomDoc = null; }
+      currentRoom = null;
+      latestMessages = [];
+      cancelEdit();
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      applyRoomHeaderUi();
+      renderRooms();
+      renderMessages();
+    }
+
+    function removeSavedRoom(roomId) {
+      savedRooms = savedRooms.filter(r => r.id !== roomId);
+      saveRoomsList();
+      renderRooms();
     }
 
     function getUserInfo(uid, fallbackName = "", fallbackAvatar = "") {
@@ -1196,6 +1280,9 @@
       draftRoomIcon = currentRoom.icon || "";
       updateRoomIconPreview();
       renderRoomMembersModal();
+
+      const isOwner = currentUser && currentRoom.ownerUid === currentUser.uid;
+      deleteRoomBtn.style.display = isOwner ? "block" : "none";
       roomSettingsModal.classList.add("show");
     };
 
@@ -1247,6 +1334,49 @@
         roomSettingsError.textContent = e.message;
       } finally {
         saveRoomSettingsBtn.disabled = false;
+      }
+    };
+
+    // ルームから退出
+    leaveRoomBtn.onclick = async () => {
+      if (!currentRoom || !currentUser) return;
+      if (!confirm(`「${currentRoom.name || currentRoom.id}」から退出しますか？`)) return;
+      const targetId = currentRoom.id;
+      try {
+        await updateDoc(doc(db, "rooms", targetId), {
+          memberUids: arrayRemove(currentUser.uid)
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+      removeSavedRoom(targetId);
+      roomSettingsModal.classList.remove("show");
+      if (savedRooms.length > 0) enterRoom(savedRooms[0]);
+      else clearActiveRoom();
+    };
+
+    // ルームを完全に削除（作成者のみ）
+    deleteRoomBtn.onclick = async () => {
+      if (!currentRoom || !currentUser) return;
+      if (currentRoom.ownerUid !== currentUser.uid) return;
+      if (!confirm(`「${currentRoom.name || currentRoom.id}」と全メッセージを完全に削除しますか？この操作は取り消せません。`)) return;
+      const targetId = currentRoom.id;
+      deleteRoomBtn.disabled = true;
+      roomSettingsError.textContent = "";
+      try {
+        const msgsSnap = await getDocs(collection(db, "rooms", targetId, "messages"));
+        const batch = writeBatch(db);
+        msgsSnap.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        await deleteDoc(doc(db, "rooms", targetId));
+        removeSavedRoom(targetId);
+        roomSettingsModal.classList.remove("show");
+        if (savedRooms.length > 0) enterRoom(savedRooms[0]);
+        else clearActiveRoom();
+      } catch (e) {
+        roomSettingsError.textContent = e.message;
+      } finally {
+        deleteRoomBtn.disabled = false;
       }
     };
 
@@ -1405,7 +1535,6 @@
 
       renderRooms();
 
-      // URLに?room=がある場合（パスワードはURLに含めない）
       const params = new URLSearchParams(location.search);
       const inviteRoom = params.get("room");
       if (inviteRoom) {
@@ -1519,7 +1648,12 @@
 
       if (unsubscribeRoomDoc) unsubscribeRoomDoc();
       unsubscribeRoomDoc = onSnapshot(doc(db, "rooms", room.id), (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          removeSavedRoom(room.id);
+          if (savedRooms.length > 0) enterRoom(savedRooms[0]);
+          else clearActiveRoom();
+          return;
+        }
         const d = snap.data();
         currentRoom = {
           id: room.id,
@@ -1547,7 +1681,7 @@
       if (!currentRoom) return;
       const url = new URL(location.href);
       url.searchParams.set("room", currentRoom.id);
-      url.searchParams.delete("pass"); // 安全のためパスワードはURLに含めない
+      url.searchParams.delete("pass");
 
       shareRoomIdEl.textContent = currentRoom.id;
       shareUrlInput.value = url.toString();
