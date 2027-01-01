@@ -244,22 +244,29 @@
       font-size: 20px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
     .icon-btn {
       background: transparent;
       border: none;
       color: var(--text-main);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 17px;
+      font-size: 16px;
       flex-shrink: 0;
     }
 
     .icon-btn:hover { background: var(--hover); }
+    .icon-btn.muted { opacity: 0.45; }
 
     .room-actions {
       padding: 10px 12px;
@@ -277,6 +284,7 @@
     .room-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       padding: 12px 14px;
       cursor: pointer;
@@ -285,6 +293,28 @@
 
     .room-item:hover { background: var(--hover); }
     .room-item.active { background: rgba(6, 199, 85, 0.14); }
+
+    .room-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .unread-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
     .avatar {
       width: 40px;
@@ -469,6 +499,17 @@
       flex-direction: column;
       gap: 12px;
     }
+
+    .typing-bar {
+      display: none;
+      padding: 4px 16px;
+      font-size: 12px;
+      color: #f8fafc;
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(4px);
+    }
+
+    .typing-bar.show { display: block; }
 
     .msg-row {
       display: flex;
@@ -832,7 +873,10 @@
           <img src="./fllwo.png" alt="fllwo" class="brand-logo" />
           <span>fllwo</span>
         </div>
-        <button class="icon-btn" id="themeBtn" title="テーマ切替">🌙</button>
+        <div class="header-actions">
+          <button class="icon-btn" id="soundBtn" title="通知音 ON/OFF">🔔</button>
+          <button class="icon-btn" id="themeBtn" title="テーマ切替">🌙</button>
+        </div>
       </div>
 
       <div class="room-actions">
@@ -884,6 +928,7 @@
           </div>
         </div>
         <div class="chat-header-right">
+          <button class="icon-btn" id="typingToggleBtn" title="自分の入力中表示 ON/OFF">⌨️</button>
           <button class="icon-btn" id="roomSettingsBtn" title="ルーム設定・メンバー確認">⚙️</button>
           <button class="icon-btn" id="shareBtn" title="リンク・QR共有">🔗</button>
         </div>
@@ -896,6 +941,8 @@
           <button class="primary-btn" id="emptyCreateBtn">ルームを作成する</button>
         </div>
       </div>
+
+      <div class="typing-bar" id="typingBar"></div>
 
       <div class="edit-banner" id="editBanner">
         <span>メッセージを編集中...</span>
@@ -1003,6 +1050,14 @@
         </div>
         <label class="section-label">ルーム名</label>
         <input type="text" id="editRoomNameInput" maxlength="40" placeholder="ルーム名を入力" />
+
+        <label class="section-label">パスコード変更（空欄で鍵解除）</label>
+        <input type="password" id="editRoomPassInput" placeholder="新しいパスコード（変更しない場合はそのまま）" />
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-sub);">
+          <input type="checkbox" id="changeRoomPassCheck" />
+          パスコードを更新・解除する
+        </label>
+
         <div class="auth-error" id="roomSettingsError"></div>
         <button class="primary-btn" id="saveRoomSettingsBtn">ルーム情報を保存</button>
 
@@ -1110,11 +1165,19 @@
     let usersMap = new Map();
     let currentRoom = null;
     let savedRooms = JSON.parse(localStorage.getItem("fllwo_saved_rooms") || "[]");
+    let lastReadCounts = JSON.parse(localStorage.getItem("fllwo_last_read_counts") || "{}");
+    let roomMsgTotals = {};
+    let soundEnabled = localStorage.getItem("fllwo_sound_enabled") !== "0";
+    let typingEnabled = localStorage.getItem("fllwo_typing_enabled") !== "0";
+
     let unsubscribeMsgs = null;
     let unsubscribeRoomDoc = null;
     let unsubscribeUsers = null;
+    let unsubscribeTyping = null;
+    let roomWatchers = new Map(); // roomId -> unsubscribe
     let latestMessages = [];
     let editingMsgId = null;
+    let typingTimer = null;
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -1132,6 +1195,9 @@
 
     const appEl = document.getElementById("app");
     const roomListEl = document.getElementById("roomList");
+    const soundBtn = document.getElementById("soundBtn");
+    const typingToggleBtn = document.getElementById("typingToggleBtn");
+    const typingBar = document.getElementById("typingBar");
     const currentUserLabel = document.getElementById("currentUserLabel");
     const footerAvatar = document.getElementById("footerAvatar");
     const headerRoomAvatar = document.getElementById("headerRoomAvatar");
@@ -1173,6 +1239,8 @@
     const roomIconPreviewImg = document.getElementById("roomIconPreviewImg");
     const roomIconInput = document.getElementById("roomIconInput");
     const editRoomNameInput = document.getElementById("editRoomNameInput");
+    const editRoomPassInput = document.getElementById("editRoomPassInput");
+    const changeRoomPassCheck = document.getElementById("changeRoomPassCheck");
     const roomSettingsError = document.getElementById("roomSettingsError");
     const saveRoomSettingsBtn = document.getElementById("saveRoomSettingsBtn");
     const roomMemberCount = document.getElementById("roomMemberCount");
@@ -1198,6 +1266,58 @@
     const readModalBody = document.getElementById("readModalBody");
     const imgModal = document.getElementById("imgModal");
     const lightboxImg = document.getElementById("lightboxImg");
+
+    function updateToggleButtonsUi() {
+      soundBtn.textContent = soundEnabled ? "🔔" : "🔕";
+      soundBtn.classList.toggle("muted", !soundEnabled);
+      typingToggleBtn.classList.toggle("muted", !typingEnabled);
+      typingToggleBtn.title = typingEnabled ? "自分の入力中表示: ON" : "自分の入力中表示: OFF";
+    }
+    updateToggleButtonsUi();
+
+    function playNotificationTone() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.19);
+      } catch {}
+    }
+
+    soundBtn.onclick = () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("fllwo_sound_enabled", soundEnabled ? "1" : "0");
+      updateToggleButtonsUi();
+    };
+
+    async function setMyTypingState(isTyping) {
+      if (!currentUser || !currentRoom) return;
+      try {
+        await setDoc(doc(db, "rooms", currentRoom.id, "typing", currentUser.uid), {
+          uid: currentUser.uid,
+          name: myProfile.name || "ユーザー",
+          typing: Boolean(typingEnabled && isTyping),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch {}
+    }
+
+    typingToggleBtn.onclick = async () => {
+      typingEnabled = !typingEnabled;
+      localStorage.setItem("fllwo_typing_enabled", typingEnabled ? "1" : "0");
+      updateToggleButtonsUi();
+      if (!typingEnabled) await setMyTypingState(false);
+    };
 
     function isAdminUser() {
       return Boolean(currentUser && currentUser.email === OFFICIAL_EMAIL);
@@ -1383,6 +1503,8 @@
     function clearActiveRoom() {
       if (unsubscribeMsgs) { unsubscribeMsgs(); unsubscribeMsgs = null; }
       if (unsubscribeRoomDoc) { unsubscribeRoomDoc(); unsubscribeRoomDoc = null; }
+      if (unsubscribeTyping) { unsubscribeTyping(); unsubscribeTyping = null; }
+      typingBar.classList.remove("show");
       currentRoom = null;
       latestMessages = [];
       cancelEdit();
@@ -1395,6 +1517,9 @@
 
     function removeSavedRoom(roomId) {
       savedRooms = savedRooms.filter(r => r.id !== roomId);
+      const unsub = roomWatchers.get(roomId);
+      if (unsub) { unsub(); roomWatchers.delete(roomId); }
+      delete roomMsgTotals[roomId];
       saveRoomsList();
       renderRooms();
     }
@@ -1425,6 +1550,36 @@
       localStorage.setItem("fllwo_saved_rooms", JSON.stringify(savedRooms));
     }
 
+    function syncRoomWatchers() {
+      if (!currentUser) return;
+      const activeIds = new Set(savedRooms.map(r => r.id));
+      roomWatchers.forEach((unsub, id) => {
+        if (!activeIds.has(id)) { unsub(); roomWatchers.delete(id); }
+      });
+
+      savedRooms.forEach(room => {
+        if (roomWatchers.has(room.id)) return;
+        const q = query(collection(db, "rooms", room.id, "messages"), orderBy("createdAt", "asc"));
+        const unsub = onSnapshot(q, (snap) => {
+          const prevTotal = roomMsgTotals[room.id];
+          const newTotal = snap.size;
+          roomMsgTotals[room.id] = newTotal;
+
+          if (currentRoom && currentRoom.id === room.id && document.visibilityState === "visible") {
+            lastReadCounts[room.id] = newTotal;
+            localStorage.setItem("fllwo_last_read_counts", JSON.stringify(lastReadCounts));
+          } else if (typeof prevTotal === "number" && newTotal > prevTotal) {
+            const lastDoc = snap.docs[snap.docs.length - 1]?.data();
+            if (lastDoc && lastDoc.senderUid !== currentUser.uid) {
+              playNotificationTone();
+            }
+          }
+          renderRooms();
+        });
+        roomWatchers.set(room.id, unsub);
+      });
+    }
+
     function upsertSavedRoom(room) {
       const cleanRoom = {
         id: room.id,
@@ -1439,6 +1594,7 @@
       if (idx >= 0) savedRooms[idx] = { ...savedRooms[idx], ...cleanRoom };
       else savedRooms.unshift(cleanRoom);
       saveRoomsList();
+      syncRoomWatchers();
       renderRooms();
     }
 
@@ -1446,17 +1602,24 @@
       roomListEl.innerHTML = "";
       savedRooms.forEach(room => {
         const active = currentRoom && currentRoom.id === room.id;
+        const total = roomMsgTotals[room.id] || 0;
+        const read = lastReadCounts[room.id] || 0;
+        const unread = active ? 0 : Math.max(0, total - read);
+
         const avatarHtml = room.icon
           ? `<img src="${escapeHtml(room.icon)}" alt="${escapeHtml(room.name)}" />`
           : escapeHtml(roomInitials(room.name, room.id));
         const div = document.createElement("div");
         div.className = `room-item ${active ? "active" : ""}`;
         div.innerHTML = `
-          <div class="avatar">${avatarHtml}</div>
-          <div>
-            <div class="room-name">${escapeHtml(room.name || room.id)}</div>
-            <div class="room-sub">${room.isSupport ? "公式サポート" : `ID: ${escapeHtml(room.id)} ${room.hasPass ? "🔒" : ""}`}</div>
+          <div class="room-item-left">
+            <div class="avatar">${avatarHtml}</div>
+            <div>
+              <div class="room-name">${escapeHtml(room.name || room.id)}</div>
+              <div class="room-sub">${room.isSupport ? "公式サポート" : `ID: ${escapeHtml(room.id)} ${room.hasPass ? "🔒" : ""}`}</div>
+            </div>
           </div>
+          ${unread > 0 ? `<span class="unread-badge">${unread > 99 ? "99+" : unread}</span>` : ""}
         `;
         div.onclick = () => {
           enterRoom(room);
@@ -1606,6 +1769,8 @@
       if (!currentRoom) return;
       roomSettingsError.textContent = "";
       editRoomNameInput.value = currentRoom.name || currentRoom.id;
+      editRoomPassInput.value = "";
+      changeRoomPassCheck.checked = false;
       draftRoomIcon = currentRoom.icon || "";
       updateRoomIconPreview();
       renderRoomMembersModal();
@@ -1651,11 +1816,17 @@
       saveRoomSettingsBtn.disabled = true;
       roomSettingsError.textContent = "";
       try {
-        await updateDoc(doc(db, "rooms", currentRoom.id), {
-          name: newName,
-          icon: draftRoomIcon
-        });
-        currentRoom = { ...currentRoom, name: newName, icon: draftRoomIcon };
+        const patch = { name: newName, icon: draftRoomIcon };
+        let nextHasPass = currentRoom.hasPass;
+        if (changeRoomPassCheck.checked) {
+          const rawPass = editRoomPassInput.value;
+          patch.passHash = rawPass ? await sha256(rawPass) : "";
+          patch.hasPass = Boolean(rawPass);
+          nextHasPass = Boolean(rawPass);
+        }
+
+        await updateDoc(doc(db, "rooms", currentRoom.id), patch);
+        currentRoom = { ...currentRoom, name: newName, icon: draftRoomIcon, hasPass: nextHasPass };
         upsertSavedRoom(currentRoom);
         applyRoomHeaderUi();
         roomSettingsModal.classList.remove("show");
@@ -1865,7 +2036,10 @@
         applyProfileUi();
         if (unsubscribeMsgs) unsubscribeMsgs();
         if (unsubscribeRoomDoc) unsubscribeRoomDoc();
+        if (unsubscribeTyping) unsubscribeTyping();
         if (unsubscribeUsers) unsubscribeUsers();
+        roomWatchers.forEach(unsub => unsub());
+        roomWatchers.clear();
         return;
       }
       authScreen.classList.add("hidden");
@@ -1904,6 +2078,7 @@
         if (badgeAdminModal.classList.contains("show")) renderBadgeAdminList();
       });
 
+      syncRoomWatchers();
       renderRooms();
 
       const params = new URLSearchParams(location.search);
@@ -2041,10 +2216,34 @@
         if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
       });
 
+      if (unsubscribeTyping) unsubscribeTyping();
+      unsubscribeTyping = onSnapshot(collection(db, "rooms", room.id, "typing"), (snap) => {
+        const now = Date.now();
+        const names = [];
+        snap.forEach(d => {
+          const t = d.data();
+          if (t.uid !== currentUser?.uid && t.typing && (now - (t.updatedAt || 0) < 6000)) {
+            names.push(t.name || "ユーザー");
+          }
+        });
+        if (names.length > 0) {
+          typingBar.textContent = `${names.join("、")} が入力中...`;
+          typingBar.classList.add("show");
+        } else {
+          typingBar.classList.remove("show");
+        }
+      });
+
       if (unsubscribeMsgs) unsubscribeMsgs();
       const q = query(collection(db, "rooms", room.id, "messages"), orderBy("createdAt", "asc"));
       unsubscribeMsgs = onSnapshot(q, (snap) => {
         latestMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        roomMsgTotals[room.id] = latestMessages.length;
+        if (document.visibilityState === "visible") {
+          lastReadCounts[room.id] = latestMessages.length;
+          localStorage.setItem("fllwo_last_read_counts", JSON.stringify(lastReadCounts));
+        }
+        renderRooms();
         renderMessages();
         markVisibleAsRead(room.id);
       });
@@ -2087,6 +2286,9 @@
 
     document.addEventListener("visibilitychange", () => {
       if (currentUser && currentRoom && document.visibilityState === "visible") {
+        lastReadCounts[currentRoom.id] = latestMessages.length;
+        localStorage.setItem("fllwo_last_read_counts", JSON.stringify(lastReadCounts));
+        renderRooms();
         markVisibleAsRead(currentRoom.id);
       }
     });
@@ -2213,6 +2415,22 @@
       const text = msgInput.value.trim();
       if (!text) return;
 
+      if (text === "/typing off") {
+        typingEnabled = false;
+        localStorage.setItem("fllwo_typing_enabled", "0");
+        updateToggleButtonsUi();
+        await setMyTypingState(false);
+        msgInput.value = "";
+        return;
+      }
+      if (text === "/typing on") {
+        typingEnabled = true;
+        localStorage.setItem("fllwo_typing_enabled", "1");
+        updateToggleButtonsUi();
+        msgInput.value = "";
+        return;
+      }
+
       if (!editingMsgId && await handleAdminCommand(text)) {
         msgInput.value = "";
         return;
@@ -2235,11 +2453,19 @@
         unsent: false,
         createdAt: serverTimestamp()
       });
+      await setMyTypingState(false);
       if (currentRoom.isSupport) {
         await updateDoc(doc(db, "rooms", currentRoom.id), { updatedAt: serverTimestamp() });
       }
       msgInput.value = "";
     }
+
+    msgInput.addEventListener("input", () => {
+      if (!currentUser || !currentRoom || !typingEnabled) return;
+      setMyTypingState(true);
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setMyTypingState(false), 3000);
+    });
 
     imgBtn.onclick = () => imageInput.click();
     imageInput.onchange = async (e) => {
