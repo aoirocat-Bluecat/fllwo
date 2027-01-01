@@ -18,6 +18,7 @@
       --text-sub: #6b7280;
       --border: #e5e7eb;
       --accent: #06c755;
+      --verified: #1d9bf0;
       --danger: #ef4444;
       --hover: #f3f4f6;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
@@ -50,6 +51,17 @@
       background: var(--bg-chat);
       height: 100dvh;
       overflow: hidden;
+    }
+
+    .verified-img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-left: 5px;
+      vertical-align: middle;
+      flex-shrink: 0;
+      display: inline-block;
     }
 
     .brand-logo {
@@ -368,6 +380,8 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
     }
 
     .profile-hint {
@@ -472,6 +486,8 @@
       color: #f8fafc;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       margin-left: 4px;
+      display: flex;
+      align-items: center;
     }
 
     .bubble-wrap { display: flex; align-items: flex-end; gap: 6px; }
@@ -711,6 +727,33 @@
       flex-shrink: 0;
     }
 
+    .cmd-hint {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      background: var(--bg-input);
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+
+    .badge-toggle-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .badge-toggle-btn.active {
+      background: var(--verified);
+      color: #fff;
+      border-color: var(--verified);
+    }
+
     .danger-zone {
       margin-top: 6px;
       padding-top: 12px;
@@ -806,6 +849,9 @@
         <button class="secondary-btn" id="openAdminInboxBtn" style="width:100%;font-size:12px;padding:7px;display:none;">
           📥 受信したお問い合わせ一覧
         </button>
+        <button class="secondary-btn" id="openBadgeAdminBtn" style="width:100%;font-size:12px;padding:7px;display:none;">
+          <img src="./official.png" alt="" style="width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:4px;" />公式バッジ管理コマンド
+        </button>
         <div class="contact-links">
           <a href="https://x.com/fllwo_Official" target="_blank" rel="noopener noreferrer">X (@fllwo_Official)</a>
           <span>/</span>
@@ -868,6 +914,26 @@
         <button class="send-btn" id="sendBtn" disabled>送信</button>
       </div>
     </main>
+  </div>
+
+  <!-- 管理者用：公式バッジ管理コマンドモーダル -->
+  <div class="modal-backdrop" id="badgeAdminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>公式バッジ管理（管理者専用）</span>
+        <button class="icon-btn" id="closeBadgeAdminModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cmd-hint">
+          <strong>チャット欄コマンド（管理者のみ）:</strong><br />
+          ・<code>/badge 9999</code> または <code>/cmd 9999</code> → この画面を開く<br />
+          ・<code>/verify メールアドレス</code> → 公式バッジ付与<br />
+          ・<code>/unverify メールアドレス</code> → 公式バッジ解除
+        </div>
+        <div class="section-label">ユーザー一覧からワンクリック切替</div>
+        <div class="member-list" id="badgeUserList"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 管理者用：お問い合わせ一覧モーダル -->
@@ -1015,6 +1081,7 @@
 
     const SUPPORT_EMAIL = "fllwo.official@gmail.com";
     const OFFICIAL_EMAIL = "fllwo.official@gmail.com";
+    const ADMIN_COMMAND_CODE = "9999";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCf1gEFvcdgIX7bdfay_Cc3GmEp-p_viTI",
@@ -1027,6 +1094,7 @@
     };
 
     const DEFAULT_AVATAR = "./fllwo.png";
+    const OFFICIAL_BADGE_IMG = "./official.png";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -1036,7 +1104,7 @@
     let isSignupMode = false;
     let roomModalMode = "create";
     let currentUser = null;
-    let myProfile = { name: "", avatar: DEFAULT_AVATAR };
+    let myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false };
     let draftAvatar = DEFAULT_AVATAR;
     let draftRoomIcon = "";
     let usersMap = new Map();
@@ -1081,6 +1149,11 @@
 
     const openSupportChatBtn = document.getElementById("openSupportChatBtn");
     const openAdminInboxBtn = document.getElementById("openAdminInboxBtn");
+    const openBadgeAdminBtn = document.getElementById("openBadgeAdminBtn");
+    const badgeAdminModal = document.getElementById("badgeAdminModal");
+    const badgeUserList = document.getElementById("badgeUserList");
+    const closeBadgeAdminModal = document.getElementById("closeBadgeAdminModal");
+
     const adminInboxModal = document.getElementById("adminInboxModal");
     const adminInboxBody = document.getElementById("adminInboxBody");
     const closeAdminInboxModal = document.getElementById("closeAdminInboxModal");
@@ -1125,6 +1198,16 @@
     const readModalBody = document.getElementById("readModalBody");
     const imgModal = document.getElementById("imgModal");
     const lightboxImg = document.getElementById("lightboxImg");
+
+    function isAdminUser() {
+      return Boolean(currentUser && currentUser.email === OFFICIAL_EMAIL);
+    }
+
+    function verifiedBadgeHtml(isVerified) {
+      return isVerified
+        ? `<img src="${OFFICIAL_BADGE_IMG}" alt="公式" class="verified-img" title="公式アカウント" />`
+        : "";
+    }
 
     function setRecordingUi(recording) {
       isRecording = recording;
@@ -1179,14 +1262,102 @@
     }
 
     function applyProfileUi() {
-      currentUserLabel.textContent = myProfile.name || "未ログイン";
+      if (!currentUser) {
+        currentUserLabel.textContent = "未ログイン";
+      } else {
+        currentUserLabel.innerHTML = `${escapeHtml(myProfile.name || "未設定")}${verifiedBadgeHtml(myProfile.verified)}`;
+      }
       footerAvatar.src = myProfile.avatar || DEFAULT_AVATAR;
     }
 
     function updateAdminUi(user) {
       const isAdmin = Boolean(user && user.email === OFFICIAL_EMAIL);
       openAdminInboxBtn.style.display = isAdmin ? "block" : "none";
+      openBadgeAdminBtn.style.display = isAdmin ? "block" : "none";
       openSupportChatBtn.style.display = isAdmin ? "none" : "block";
+    }
+
+    function renderBadgeAdminList() {
+      badgeUserList.innerHTML = "";
+      const entries = Array.from(usersMap.entries());
+      if (entries.length === 0) {
+        badgeUserList.innerHTML = `<div style="font-size:13px;color:var(--text-sub);padding:8px 0;">ユーザーが見つかりません。</div>`;
+        return;
+      }
+      badgeUserList.innerHTML = entries.map(([uid, u]) => `
+        <div class="member-item">
+          <div class="member-left">
+            <div class="avatar" style="width:32px;height:32px;">
+              <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" />
+            </div>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13.5px;display:flex;align-items:center;">
+                ${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}
+              </div>
+              <div style="font-size:11px;color:var(--text-sub);">${escapeHtml(u.email || uid)}</div>
+            </div>
+          </div>
+          <button class="badge-toggle-btn ${u.verified ? "active" : ""}" data-toggle-uid="${escapeHtml(uid)}" data-next="${u.verified ? "0" : "1"}">
+            ${u.verified ? "解除" : "付与"}
+          </button>
+        </div>
+      `).join("");
+
+      badgeUserList.querySelectorAll("[data-toggle-uid]").forEach(btn => {
+        btn.onclick = async () => {
+          const targetUid = btn.dataset.toggleUid;
+          const nextVerified = btn.dataset.next === "1";
+          btn.disabled = true;
+          try {
+            await updateDoc(doc(db, "users", targetUid), { verified: nextVerified });
+          } catch (e) {
+            alert("更新に失敗しました: " + e.message);
+          } finally {
+            btn.disabled = false;
+          }
+        };
+      });
+    }
+
+    openBadgeAdminBtn.onclick = () => {
+      if (!isAdminUser()) return;
+      renderBadgeAdminList();
+      badgeAdminModal.classList.add("show");
+    };
+    closeBadgeAdminModal.onclick = () => badgeAdminModal.classList.remove("show");
+    badgeAdminModal.onclick = (e) => { if (e.target === badgeAdminModal) badgeAdminModal.classList.remove("show"); };
+
+    async function handleAdminCommand(text) {
+      if (!isAdminUser()) return false;
+      const trimmed = text.trim();
+
+      if (trimmed === `/badge ${ADMIN_COMMAND_CODE}` || trimmed === `/cmd ${ADMIN_COMMAND_CODE}`) {
+        renderBadgeAdminList();
+        badgeAdminModal.classList.add("show");
+        return true;
+      }
+
+      if (trimmed.startsWith("/verify ") || trimmed.startsWith("/unverify ")) {
+        const isVerify = trimmed.startsWith("/verify ");
+        const targetEmail = trimmed.split(/\s+/)[1]?.toLowerCase();
+        if (!targetEmail) {
+          alert("例: /verify example@gmail.com");
+          return true;
+        }
+        let foundUid = null;
+        usersMap.forEach((u, uid) => {
+          if ((u.email || "").toLowerCase() === targetEmail) foundUid = uid;
+        });
+        if (!foundUid) {
+          alert(`メールアドレス ${targetEmail} のユーザーが見つかりませんでした。`);
+          return true;
+        }
+        await updateDoc(doc(db, "users", foundUid), { verified: isVerify });
+        alert(`${targetEmail} の公式バッジを${isVerify ? "付与" : "解除"}しました。`);
+        return true;
+      }
+
+      return false;
     }
 
     function applyRoomHeaderUi() {
@@ -1233,12 +1404,14 @@
       if (uid === currentUser?.uid) {
         return {
           name: myProfile.name || fallbackName || "自分",
-          avatar: myProfile.avatar || DEFAULT_AVATAR
+          avatar: myProfile.avatar || DEFAULT_AVATAR,
+          verified: Boolean(cached?.verified ?? myProfile.verified)
         };
       }
       return {
         name: cached?.name || fallbackName || "ユーザー",
-        avatar: cached?.avatar || fallbackAvatar || DEFAULT_AVATAR
+        avatar: cached?.avatar || fallbackAvatar || DEFAULT_AVATAR,
+        verified: Boolean(cached?.verified)
       };
     }
 
@@ -1332,7 +1505,7 @@
 
     // アプリ内お問い合わせ（管理者側一覧）
     openAdminInboxBtn.onclick = async () => {
-      if (!currentUser || currentUser.email !== OFFICIAL_EMAIL) return;
+      if (!isAdminUser()) return;
       adminInboxModal.classList.add("show");
       adminInboxBody.innerHTML = `<div style="font-size:13px;color:var(--text-sub);">読み込み中...</div>`;
       try {
@@ -1408,7 +1581,7 @@
               <div class="avatar" style="width:32px;height:32px;">
                 <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" />
               </div>
-              <span>${escapeHtml(u.name)}${uid === currentUser?.uid ? "（自分）" : ""}</span>
+              <span style="display:flex;align-items:center;">${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}${uid === currentUser?.uid ? "（自分）" : ""}</span>
             </div>
             ${isOwner ? `<span class="owner-badge">作成者</span>` : ""}
           </div>
@@ -1610,8 +1783,9 @@
           email: currentUser.email, updatedAt: serverTimestamp()
         }, { merge: true });
 
-        myProfile = { name: newName, avatar: draftAvatar };
-        usersMap.set(currentUser.uid, { name: newName, avatar: draftAvatar });
+        myProfile = { ...myProfile, name: newName, avatar: draftAvatar };
+        const prev = usersMap.get(currentUser.uid) || {};
+        usersMap.set(currentUser.uid, { ...prev, name: newName, avatar: draftAvatar, email: currentUser.email });
         applyProfileUi();
 
         const ownMsgs = latestMessages.filter(m => m.senderUid === currentUser.uid);
@@ -1669,7 +1843,8 @@
           const displayName = name || email.split("@")[0];
           await updateProfile(cred.user, { displayName });
           await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, name: displayName, avatar: DEFAULT_AVATAR, email, updatedAt: serverTimestamp()
+            uid: cred.user.uid, name: displayName, avatar: DEFAULT_AVATAR,
+            verified: email === OFFICIAL_EMAIL, email, updatedAt: serverTimestamp()
           });
         } else {
           await signInWithEmailAndPassword(auth, email, password);
@@ -1686,7 +1861,7 @@
       updateAdminUi(user);
       if (!user) {
         authScreen.classList.remove("hidden");
-        myProfile = { name: "", avatar: DEFAULT_AVATAR };
+        myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false };
         applyProfileUi();
         if (unsubscribeMsgs) unsubscribeMsgs();
         if (unsubscribeRoomDoc) unsubscribeRoomDoc();
@@ -1699,11 +1874,12 @@
       const userData = userSnap.exists() ? userSnap.data() : {};
       const displayName = userData.name || user.displayName || user.email.split("@")[0];
       const avatar = userData.avatar || DEFAULT_AVATAR;
-      myProfile = { name: displayName, avatar };
+      const verified = Boolean(userData.verified || user.email === OFFICIAL_EMAIL);
+      myProfile = { name: displayName, avatar, verified };
       applyProfileUi();
 
       await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid, name: displayName, avatar, email: user.email, updatedAt: serverTimestamp()
+        uid: user.uid, name: displayName, avatar, verified, email: user.email, updatedAt: serverTimestamp()
       }, { merge: true });
 
       if (unsubscribeUsers) unsubscribeUsers();
@@ -1711,10 +1887,21 @@
         usersMap.clear();
         snap.forEach(d => {
           const data = d.data();
-          usersMap.set(d.id, { name: data.name || "ユーザー", avatar: data.avatar || DEFAULT_AVATAR });
+          usersMap.set(d.id, {
+            name: data.name || "ユーザー",
+            avatar: data.avatar || DEFAULT_AVATAR,
+            email: data.email || "",
+            verified: Boolean(data.verified)
+          });
         });
+        const me = usersMap.get(user.uid);
+        if (me) {
+          myProfile.verified = me.verified;
+          applyProfileUi();
+        }
         renderMessages();
         if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
+        if (badgeAdminModal.classList.contains("show")) renderBadgeAdminList();
       });
 
       renderRooms();
@@ -1938,7 +2125,7 @@
         row.innerHTML = `
           ${!isMe ? `<div class="avatar" style="width:34px;height:34px;"><img src="${escapeHtml(sender.avatar)}" alt="${escapeHtml(sender.name)}" /></div>` : ""}
           <div class="msg-content">
-            ${!isMe ? `<div class="msg-sender">${escapeHtml(sender.name)}</div>` : ""}
+            ${!isMe ? `<div class="msg-sender">${escapeHtml(sender.name)}${verifiedBadgeHtml(sender.verified)}</div>` : ""}
             ${actionsHtml}
             <div class="bubble-wrap">
               <div class="bubble ${msg.unsent ? "unsent" : ""}">${bodyHtml}</div>
@@ -1986,7 +2173,7 @@
               <div class="reader-item">
                 <div class="reader-user">
                   <div class="avatar" style="width:28px;height:28px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div>
-                  <span>${escapeHtml(u.name)}</span>
+                  <span style="display:flex;align-items:center;">${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}</span>
                 </div>
                 <span style="color:var(--accent);font-weight:700;">既読 ${escapeHtml(info.time)}</span>
               </div>
@@ -2025,6 +2212,12 @@
       if (!currentUser || !currentRoom) return;
       const text = msgInput.value.trim();
       if (!text) return;
+
+      if (!editingMsgId && await handleAdminCommand(text)) {
+        msgInput.value = "";
+        return;
+      }
+
       if (editingMsgId) {
         await updateDoc(doc(db, "rooms", currentRoom.id, "messages", editingMsgId), { text, edited: true });
         cancelEdit();
