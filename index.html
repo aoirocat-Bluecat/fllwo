@@ -20,6 +20,7 @@
       --accent: #06c755;
       --verified: #1d9bf0;
       --danger: #ef4444;
+      --warn: #f59e0b;
       --hover: #f3f4f6;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
@@ -64,794 +65,239 @@
       display: inline-block;
     }
 
-    .brand-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .auth-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .icon-img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-      display: block;
-    }
-
-    body.dark .icon-img.invert-dark {
-      filter: invert(1);
-    }
+    .brand-logo { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .auth-logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .icon-img { width: 20px; height: 20px; object-fit: contain; display: block; }
+    body.dark .icon-img.invert-dark { filter: invert(1); }
 
     /* Auth Screen */
     .auth-screen {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 200;
     }
-
     .auth-screen.hidden { display: none; }
-
     .auth-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--bg-sidebar);
-      color: var(--text-main);
-      border-radius: 20px;
-      padding: 28px 24px;
+      width: 100%; max-width: 380px; background: var(--bg-sidebar);
+      color: var(--text-main); border-radius: 20px; padding: 28px 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      display: flex; flex-direction: column; gap: 14px;
     }
-
-    .auth-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 26px;
-      font-weight: 800;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-input);
-      padding: 4px;
-      border-radius: 12px;
-      gap: 4px;
-    }
-
-    .auth-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      padding: 8px;
-      border-radius: 9px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--bg-sidebar);
-      color: var(--text-main);
-    }
-
+    .auth-brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-input); padding: 4px; border-radius: 12px; gap: 4px; }
+    .auth-tab { border: none; background: transparent; color: var(--text-sub); padding: 8px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+    .auth-tab.active { background: var(--bg-sidebar); color: var(--text-main); }
     .auth-card input, .modal input, .modal select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text-main); font-size: 14px; outline: none;
     }
-
     .auth-submit, .primary-btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 11px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14.5px;
-      cursor: pointer;
+      width: 100%; padding: 11px; border: none; border-radius: 11px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 14.5px; cursor: pointer;
     }
-
     .danger-btn {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--danger);
-      border-radius: 11px;
-      background: transparent;
-      color: var(--danger);
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
+      width: 100%; padding: 10px; border: 1px solid var(--danger); border-radius: 11px;
+      background: transparent; color: var(--danger); font-weight: 700; font-size: 13.5px; cursor: pointer;
     }
-
-    .danger-btn:hover {
-      background: rgba(239, 68, 68, 0.1);
-    }
-
+    .danger-btn:hover { background: rgba(239, 68, 68, 0.1); }
     .secondary-btn {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg-input); color: var(--text-main); font-weight: 600; font-size: 13px; cursor: pointer;
     }
-
-    .secondary-btn:hover {
-      background: var(--hover);
-    }
-
-    .auth-error {
-      color: var(--danger);
-      font-size: 12.5px;
-      min-height: 18px;
-    }
+    .secondary-btn:hover { background: var(--hover); }
+    .auth-error { color: var(--danger); font-size: 12.5px; min-height: 18px; }
 
     /* App Layout */
-    .app {
-      display: flex;
-      height: 100dvh;
-      width: 100%;
-    }
-
+    .app { display: flex; height: 100dvh; width: 100%; }
     .sidebar {
-      width: 320px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      z-index: 10;
+      width: 320px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; z-index: 10;
     }
-
     .sidebar-header {
-      height: 60px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
+      height: 60px; padding: 0 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 20px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; }
+    .header-actions { display: flex; align-items: center; gap: 2px; }
     .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-      flex-shrink: 0;
+      background: transparent; border: none; color: var(--text-main);
+      width: 36px; height: 36px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 16px; flex-shrink: 0;
     }
-
     .icon-btn:hover { background: var(--hover); }
     .icon-btn.muted { opacity: 0.45; }
 
-    .room-actions {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .room-list {
-      flex: 1;
-      overflow-y: auto;
-    }
-
+    .room-actions { padding: 10px 12px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .room-list { flex: 1; overflow-y: auto; }
     .room-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; cursor: pointer; border-bottom: 1px solid rgba(0, 0, 0, 0.04);
     }
-
     .room-item:hover { background: var(--hover); }
     .room-item.active { background: rgba(6, 199, 85, 0.14); }
-    .room-item.announcement {
-      background: rgba(29, 155, 240, 0.08);
-      border-bottom: 1px solid var(--border);
-    }
+    .room-item.announcement { background: rgba(29, 155, 240, 0.08); border-bottom: 1px solid var(--border); }
     .room-item.announcement.active { background: rgba(29, 155, 240, 0.18); }
-
-    .room-item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .room-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .unread-badge {
-      background: var(--danger);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
     .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; color: #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; flex-shrink: 0; overflow: hidden;
     }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .room-name { font-weight: 700; font-size: 14.5px; }
     .room-sub { font-size: 11.5px; color: var(--text-sub); }
 
     .contact-bar {
-      padding: 8px 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: var(--text-sub);
+      padding: 8px 14px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 11.5px; color: var(--text-sub);
     }
-
-    .contact-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 11px;
-    }
-
-    .contact-links a {
-      color: var(--text-sub);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .contact-links a:hover {
-      color: var(--accent);
-      text-decoration: underline;
-    }
+    .contact-links { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; }
+    .contact-links a { color: var(--text-sub); text-decoration: none; font-weight: 600; }
+    .contact-links a:hover { color: var(--accent); text-decoration: underline; }
 
     .sidebar-footer {
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;
     }
-
     .profile-trigger {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      cursor: pointer;
-      text-align: left;
-      padding: 4px 6px;
-      border-radius: 10px;
-      min-width: 0;
-      flex: 1;
+      display: flex; align-items: center; gap: 8px; background: transparent; border: none;
+      color: var(--text-main); cursor: pointer; text-align: left; padding: 4px 6px; border-radius: 10px;
+      min-width: 0; flex: 1;
     }
-
     .profile-trigger:hover { background: var(--hover); }
-
-    .profile-trigger-text {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .profile-name {
-      font-weight: 700;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-    }
-
-    .profile-hint {
-      font-size: 10.5px;
-      color: var(--text-sub);
-    }
-
+    .profile-trigger-text { min-width: 0; display: flex; flex-direction: column; }
+    .profile-name { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+    .profile-hint { font-size: 10.5px; color: var(--text-sub); }
     .logout-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-      flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; flex-shrink: 0;
     }
 
     /* Chat Area */
-    .chat-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-chat);
-      min-width: 0;
-      position: relative;
-    }
-
+    .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-chat); min-width: 0; position: relative; }
     .chat-header {
-      height: 60px;
-      background: var(--bg-header);
-      border-bottom: 1px solid var(--border);
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 5;
+      height: 60px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 5;
     }
-
-    .chat-header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .chat-header-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-header-right { display: flex; align-items: center; gap: 4px; }
     .menu-btn { display: none; }
-
-    .chat-title {
-      font-weight: 700;
-      font-size: 16px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+    .chat-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-sub { font-size: 11.5px; color: var(--text-sub); }
 
+    /* Banners (MOTD / Maint / Pin / Admin Note) */
+    .sys-banner {
+      display: none; padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .sys-banner.show { display: block; }
+    .sys-banner.motd { background: #1d9bf0; color: #fff; }
+    .sys-banner.maint { background: #ef4444; color: #fff; }
+    .sys-banner.pin { background: #fef3c7; color: #92400e; }
+    body.dark .sys-banner.pin { background: #451a03; color: #fde68a; }
+    .sys-banner.admin-note { background: #374151; color: #f9fafb; font-size: 11.5px; }
+
     .empty-state {
-      margin: auto;
-      background: var(--bg-header);
-      color: var(--text-main);
-      padding: 24px;
-      border-radius: 18px;
-      text-align: center;
-      max-width: 340px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      margin: auto; background: var(--bg-header); color: var(--text-main);
+      padding: 24px; border-radius: 18px; text-align: center; max-width: 340px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
     }
 
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .typing-bar {
-      display: none;
-      padding: 4px 16px;
-      font-size: 12px;
-      color: #f8fafc;
-      background: rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(4px);
-    }
-
+    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .typing-bar { display: none; padding: 4px 16px; font-size: 12px; color: #f8fafc; background: rgba(0, 0, 0, 0.22); backdrop-filter: blur(4px); }
     .typing-bar.show { display: block; }
 
-    .msg-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      max-width: 85%;
-    }
-
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
     .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row.other { align-self: flex-start; }
-
     .msg-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .msg-sender {
-      font-size: 11px;
-      color: #f8fafc;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-      margin-left: 4px;
-      display: flex;
-      align-items: center;
-    }
-
+    .msg-sender { font-size: 11px; color: #f8fafc; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); margin-left: 4px; display: flex; align-items: center; }
     .bubble-wrap { display: flex; align-items: flex-end; gap: 6px; }
     .msg-row.me .bubble-wrap { flex-direction: row-reverse; }
-
-    .bubble {
-      padding: 9px 13px;
-      border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.45;
-      word-break: break-word;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    }
-
+    .bubble { padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; word-break: break-word; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
     .msg-row.me .bubble { background: var(--bubble-me); color: #111827; border-top-right-radius: 4px; }
     body.dark .msg-row.me .bubble { color: #f3f4f6; }
     .msg-row.other .bubble { background: var(--bubble-other); color: var(--text-main); border-top-left-radius: 4px; }
+    .bubble.unsent { background: rgba(0, 0, 0, 0.2) !important; color: #f8fafc !important; font-style: italic; font-size: 13px; }
+    .bubble img { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; cursor: pointer; }
 
-    .bubble.unsent {
-      background: rgba(0, 0, 0, 0.2) !important;
-      color: #f8fafc !important;
-      font-style: italic;
-      font-size: 13px;
-    }
-
-    .bubble img {
-      max-width: 240px;
-      max-height: 260px;
-      border-radius: 10px;
-      display: block;
-      cursor: pointer;
-    }
-
-    .msg-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      font-size: 10.5px;
-      color: #f8fafc;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-      flex-shrink: 0;
-    }
-
+    .msg-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 10.5px; color: #f8fafc; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); flex-shrink: 0; }
     .msg-row.other .msg-meta { align-items: flex-start; }
     .read-badge { cursor: pointer; text-decoration: underline; font-weight: 700; }
     .edited-tag { font-size: 10px; opacity: 0.75; margin-left: 6px; }
-
     .msg-actions { display: none; gap: 4px; }
     .msg-row.me:hover .msg-actions, .msg-row.me.selected .msg-actions { display: flex; }
-
-    .action-chip {
-      background: var(--bg-header);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2px 8px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
+    .action-chip { background: var(--bg-header); color: var(--text-main); border: 1px solid var(--border); border-radius: 12px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
     .action-chip.danger { color: var(--danger); }
 
     .voice-msg { display: flex; align-items: center; gap: 10px; min-width: 160px; }
-    .voice-play {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(0, 0, 0, 0.16);
-      color: inherit;
-      cursor: pointer;
-    }
+    .voice-play { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.16); color: inherit; cursor: pointer; }
 
     .edit-banner {
-      display: none;
-      background: var(--bg-header);
-      border-top: 1px solid var(--border);
-      padding: 6px 14px;
-      font-size: 12px;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--accent);
-      font-weight: 700;
+      display: none; background: var(--bg-header); border-top: 1px solid var(--border);
+      padding: 6px 14px; font-size: 12px; align-items: center; justify-content: space-between; color: var(--accent); font-weight: 700;
     }
-
     .edit-banner.show { display: flex; }
 
-    .input-bar {
-      background: var(--bg-header);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .input-bar { background: var(--bg-header); border-top: 1px solid var(--border); padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
     .input-bar input[type="text"] {
-      flex: 1;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      border-radius: 22px;
-      padding: 10px 16px;
-      font-size: 14.5px;
-      outline: none;
+      flex: 1; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main);
+      border-radius: 22px; padding: 10px 16px; font-size: 14.5px; outline: none;
     }
-
-    .send-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 22px;
-      padding: 0 18px;
-      height: 40px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
+    .send-btn { background: var(--accent); color: #fff; border: none; border-radius: 22px; padding: 0 18px; height: 40px; font-weight: 700; cursor: pointer; }
     .send-btn:disabled, .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .rec-btn.recording { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); }
 
-    .rec-btn.recording {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid var(--danger);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 150;
-      padding: 16px;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; z-index: 150; padding: 16px; }
     .modal-backdrop.show { display: flex; }
+    .modal { background: var(--bg-header); color: var(--text-main); border-radius: 16px; width: 100%; max-width: 410px; overflow: hidden; box-shadow: var(--shadow); }
+    .modal-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 75vh; overflow-y: auto; }
 
-    .modal {
-      background: var(--bg-header);
-      color: var(--text-main);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 390px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-
-    .modal-header {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-
-    .modal-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 75vh;
-      overflow-y: auto;
-    }
-
-    .profile-preview-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .profile-preview-row { display: flex; align-items: center; gap: 14px; }
     .profile-preview-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #e2e8f0;
-      color: #1e293b;
-      font-weight: 800;
-      font-size: 20px;
+      width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 2px solid var(--border);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      background: #e2e8f0; color: #1e293b; font-weight: 800; font-size: 20px;
     }
+    .profile-preview-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sound-select-row { display: flex; gap: 8px; align-items: center; }
+    .section-label { font-size: 12px; color: var(--text-sub); font-weight: 700; margin-top: 4px; }
 
-    .profile-preview-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .member-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    .member-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .member-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .owner-badge { font-size: 10.5px; font-weight: 700; color: var(--accent); background: rgba(6, 199, 85, 0.14); padding: 2px 7px; border-radius: 8px; flex-shrink: 0; }
+    .status-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-left: 6px; }
+    .status-badge.closed { background: #6b7280; color: #fff; }
+    .status-badge.open { background: #06c755; color: #fff; }
 
-    .profile-btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .cmd-hint { font-size: 11.5px; color: var(--text-sub); background: var(--bg-input); padding: 10px 12px; border-radius: 10px; line-height: 1.65; }
+    .cmd-hint code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 4px; font-size: 11px; color: var(--text-main); }
+    body.dark .cmd-hint code { background: rgba(255,255,255,0.12); }
 
-    .sound-select-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .badge-toggle-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .badge-toggle-btn.active { background: var(--verified); color: #fff; border-color: var(--verified); }
 
-    .section-label {
-      font-size: 12px;
-      color: var(--text-sub);
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .member-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--border);
-    }
-
-    .member-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
-    }
-
-    .member-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .owner-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-      background: rgba(6, 199, 85, 0.14);
-      padding: 2px 7px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .cmd-hint {
-      font-size: 11.5px;
-      color: var(--text-sub);
-      background: var(--bg-input);
-      padding: 10px 12px;
-      border-radius: 10px;
-      line-height: 1.6;
-    }
-
-    .badge-toggle-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .badge-toggle-btn.active {
-      background: var(--verified);
-      color: #fff;
-      border-color: var(--verified);
-    }
-
-    .danger-zone {
-      margin-top: 6px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .qr-wrap {
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-      background: #fff;
-      border-radius: 12px;
-    }
-
-    .reader-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    .reader-user {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .danger-zone { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .qr-wrap { display: flex; justify-content: center; padding: 12px; background: #fff; border-radius: 12px; }
+    .reader-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .reader-user { display: flex; align-items: center; gap: 8px; }
     .lightbox-img { max-width: 92vw; max-height: 85vh; border-radius: 10px; }
 
     @media (max-width: 768px) {
       .sidebar {
-        position: fixed;
-        inset: 0 auto 0 0;
-        width: 84%;
-        max-width: 310px;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-        box-shadow: var(--shadow);
+        position: fixed; inset: 0 auto 0 0; width: 84%; max-width: 310px;
+        transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: var(--shadow);
       }
       .app.sidebar-open .sidebar { transform: translateX(0); }
       .menu-btn { display: inline-flex; }
@@ -950,6 +396,12 @@
         </div>
       </header>
 
+      <!-- システムバナー -->
+      <div class="sys-banner maint" id="maintBanner">🛠 現在メンテナンスモード中です（管理者以外は閲覧のみ）</div>
+      <div class="sys-banner motd" id="motdBanner"></div>
+      <div class="sys-banner pin" id="pinBanner"></div>
+      <div class="sys-banner admin-note" id="adminNoteBanner"></div>
+
       <div class="messages" id="messages">
         <div class="empty-state" id="emptyState">
           <div style="font-weight:700;font-size:16px;">ルームがありません</div>
@@ -989,7 +441,7 @@
       <div class="modal-body">
         <div class="cmd-hint">
           <strong>チャット欄コマンド（管理者のみ）:</strong><br />
-          ・<code>/badge 9999</code> または <code>/cmd 9999</code> → この画面を開く<br />
+          ・<code>/badge 9999</code> / <code>/cmd 9999</code> → この画面を開く<br />
           ・<code>/verify メールアドレス</code> → 公式バッジ付与<br />
           ・<code>/unverify メールアドレス</code> → 公式バッジ解除
         </div>
@@ -1008,16 +460,28 @@
       </div>
       <div class="modal-body">
         <div class="cmd-hint">
-          <strong>【公式バッジ】</strong><br />
-          ・<code>/badge 9999</code> / <code>/cmd 9999</code> → バッジ管理パネルを開く<br />
-          ・<code>/verify メールアドレス</code> → 公式バッジを付与<br />
-          ・<code>/unverify メールアドレス</code> → 公式バッジを解除<br /><br />
+          <strong>【全体案内・メンテ】</strong><br />
+          ・<code>/motd 本文</code> → 全画面上部に案内バー表示<br />
+          ・<code>/motd-clear</code> → 案内バーを消す<br />
+          ・<code>/maint on</code> / <code>/maint off</code> → メンテモード切替<br /><br />
           <strong>【公式お知らせルーム】</strong><br />
           ・<code>/announce 本文</code> → お知らせルームに投稿<br />
           ・<code>/announce-clear</code> → 最新のお知らせを削除<br /><br />
-          <strong>【入力中表示・その他】</strong><br />
-          ・<code>/typing on</code> / <code>/typing off</code> → 入力中表示の切替<br />
-          ・<code>/help</code> → このコマンド一覧を開く
+          <strong>【ルーム制御】</strong><br />
+          ・<code>/room-lock [ID]</code> / <code>/room-unlock [ID]</code> → 送信ロック・解除<br />
+          ・<code>/pin 本文</code> / <code>/unpin</code> → ルーム上部固定<br />
+          ・<code>/slowmode 秒数</code> → 連投制限（0で解除）<br />
+          ・<code>/clear-room [件数]</code> → 最新から削除（既定10件）<br /><br />
+          <strong>【サポート運営】</strong><br />
+          ・<code>/close-support</code> / <code>/reopen-support</code> → 対応完了・再開<br />
+          ・<code>/note メモ内容</code> → 運営専用メモを保存（相手には非表示）<br /><br />
+          <strong>【ユーザー・確認】</strong><br />
+          ・<code>/verify メール</code> / <code>/unverify メール</code> → 公式バッジ付与・解除<br />
+          ・<code>/ban メール</code> / <code>/unban メール</code> → 利用停止・解除<br />
+          ・<code>/whois メール</code> → ユーザー詳細確認<br />
+          ・<code>/stats</code> → 登録数・未対応サポート件数表示<br />
+          ・<code>/typing on</code> / <code>/typing off</code> → 入力中表示切替<br />
+          ・<code>/help</code> → この一覧を開く
         </div>
         <button class="primary-btn" id="openAnnounceFromCmdBtn">📢 公式お知らせルームを開く</button>
       </div>
@@ -1230,7 +694,8 @@
     let isSignupMode = false;
     let roomModalMode = "create";
     let currentUser = null;
-    let myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false };
+    let myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false, banned: false };
+    let appConfig = { motd: "", maintenance: false };
     let draftAvatar = DEFAULT_AVATAR;
     let draftRoomIcon = "";
     let usersMap = new Map();
@@ -1241,11 +706,13 @@
     let soundEnabled = localStorage.getItem("fllwo_sound_enabled") !== "0";
     let normalSoundChoice = localStorage.getItem("fllwo_normal_sound") === "b" ? "b" : "a";
     let typingEnabled = localStorage.getItem("fllwo_typing_enabled") !== "0";
+    let lastSentAtByRoom = {};
 
     let unsubscribeMsgs = null;
     let unsubscribeRoomDoc = null;
     let unsubscribeUsers = null;
     let unsubscribeTyping = null;
+    let unsubscribeConfig = null;
     let roomWatchers = new Map();
     let latestMessages = [];
     let editingMsgId = null;
@@ -1270,6 +737,10 @@
     const soundBtn = document.getElementById("soundBtn");
     const typingToggleBtn = document.getElementById("typingToggleBtn");
     const typingBar = document.getElementById("typingBar");
+    const maintBanner = document.getElementById("maintBanner");
+    const motdBanner = document.getElementById("motdBanner");
+    const pinBanner = document.getElementById("pinBanner");
+    const adminNoteBanner = document.getElementById("adminNoteBanner");
     const currentUserLabel = document.getElementById("currentUserLabel");
     const footerAvatar = document.getElementById("footerAvatar");
     const headerRoomAvatar = document.getElementById("headerRoomAvatar");
@@ -1354,6 +825,52 @@
     }
     updateToggleButtonsUi();
 
+    function applyBannersAndLockUi() {
+      maintBanner.classList.toggle("show", Boolean(appConfig.maintenance));
+      if (appConfig.motd) {
+        motdBanner.textContent = `📣 ${appConfig.motd}`;
+        motdBanner.classList.add("show");
+      } else {
+        motdBanner.classList.remove("show");
+      }
+
+      if (currentRoom?.pinnedText) {
+        pinBanner.textContent = `📌 ${currentRoom.pinnedText}`;
+        pinBanner.classList.add("show");
+      } else {
+        pinBanner.classList.remove("show");
+      }
+
+      if (isAdminUser() && currentRoom?.adminNote) {
+        adminNoteBanner.textContent = `📝 運営メモ（非公開）: ${currentRoom.adminNote}`;
+        adminNoteBanner.classList.add("show");
+      } else {
+        adminNoteBanner.classList.remove("show");
+      }
+
+      if (!currentRoom) {
+        msgInput.disabled = true; sendBtn.disabled = true; imgBtn.disabled = true; recBtn.disabled = true;
+        return;
+      }
+
+      const isAnn = Boolean(currentRoom.isAnnouncement || currentRoom.id === ANNOUNCE_ROOM_ID);
+      const isLocked = Boolean(currentRoom.locked && !isAdminUser());
+      const isMaint = Boolean(appConfig.maintenance && !isAdminUser());
+      const isBanned = Boolean(myProfile.banned && !isAdminUser());
+      const readOnly = Boolean((isAnn && !isAdminUser()) || isLocked || isMaint || isBanned);
+
+      msgInput.disabled = readOnly;
+      sendBtn.disabled = readOnly;
+      imgBtn.disabled = readOnly;
+      recBtn.disabled = readOnly;
+
+      if (isBanned) msgInput.placeholder = "アカウントが利用制限されています";
+      else if (isMaint) msgInput.placeholder = "メンテナンス中のため閲覧のみ";
+      else if (isAnn && !isAdminUser()) msgInput.placeholder = "公式お知らせ専用（閲覧のみ）";
+      else if (isLocked) msgInput.placeholder = "このルームは管理者によりロック中です";
+      else msgInput.placeholder = "メッセージを入力...";
+    }
+
     function playAudioSrc(src) {
       try {
         const audio = new Audio(src);
@@ -1364,18 +881,14 @@
 
     function playNotificationTone(kind = "normal", choiceOverride = null) {
       if (!soundEnabled) return;
-      if (kind === "important") {
-        playAudioSrc(SOUND_FILES.important);
-        return;
-      }
+      if (kind === "important") { playAudioSrc(SOUND_FILES.important); return; }
       const key = choiceOverride === "b" || choiceOverride === "a" ? choiceOverride : normalSoundChoice;
       playAudioSrc(SOUND_FILES[key] || SOUND_FILES.a);
     }
 
     function isImportantMessage(room, msg) {
       if (room?.isSupport || room?.isAnnouncement || room?.id === ANNOUNCE_ROOM_ID) return true;
-      const text = String(msg?.text || "");
-      return /重要|緊急|確定|連絡/.test(text);
+      return /重要|緊急|確定|連絡/.test(String(msg?.text || ""));
     }
 
     soundBtn.onclick = () => {
@@ -1383,20 +896,16 @@
       localStorage.setItem("fllwo_sound_enabled", soundEnabled ? "1" : "0");
       updateToggleButtonsUi();
     };
-
     previewNormalSoundBtn.onclick = () => {
-      const selected = normalSoundSelect.value === "b" ? "b" : "a";
-      playAudioSrc(SOUND_FILES[selected]);
+      playAudioSrc(SOUND_FILES[normalSoundSelect.value === "b" ? "b" : "a"]);
     };
 
     async function setMyTypingState(isTyping) {
       if (!currentUser || !currentRoom || currentRoom.isAnnouncement) return;
       try {
         await setDoc(doc(db, "rooms", currentRoom.id, "typing", currentUser.uid), {
-          uid: currentUser.uid,
-          name: myProfile.name || "ユーザー",
-          typing: Boolean(typingEnabled && isTyping),
-          updatedAt: Date.now()
+          uid: currentUser.uid, name: myProfile.name || "ユーザー",
+          typing: Boolean(typingEnabled && isTyping), updatedAt: Date.now()
         }, { merge: true });
       } catch {}
     }
@@ -1413,9 +922,7 @@
     }
 
     function verifiedBadgeHtml(isVerified) {
-      return isVerified
-        ? `<img src="${OFFICIAL_BADGE_IMG}" alt="公式" class="verified-img" title="公式アカウント" />`
-        : "";
+      return isVerified ? `<img src="${OFFICIAL_BADGE_IMG}" alt="公式" class="verified-img" title="公式アカウント" />` : "";
     }
 
     function setRecordingUi(recording) {
@@ -1426,18 +933,11 @@
     }
 
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
 
-    function nowTime() {
-      return new Date().toTimeString().slice(0, 5);
-    }
-
-    function roomInitials(name, id) {
-      return (name || id || "RM").slice(0, 2).toUpperCase();
-    }
+    function nowTime() { return new Date().toTimeString().slice(0, 5); }
+    function roomInitials(name, id) { return (name || id || "RM").slice(0, 2).toUpperCase(); }
 
     function resizeImageToDataUrl(file, maxSize, quality, squareCrop = false) {
       return new Promise((resolve, reject) => {
@@ -1451,10 +951,8 @@
             const ctx = canvas.getContext("2d");
             if (squareCrop) {
               const side = Math.min(img.width, img.height);
-              const sx = (img.width - side) / 2;
-              const sy = (img.height - side) / 2;
-              canvas.width = maxSize;
-              canvas.height = maxSize;
+              const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+              canvas.width = maxSize; canvas.height = maxSize;
               ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
             } else {
               const scale = Math.min(1, maxSize / img.width);
@@ -1471,11 +969,8 @@
     }
 
     function applyProfileUi() {
-      if (!currentUser) {
-        currentUserLabel.textContent = "未ログイン";
-      } else {
-        currentUserLabel.innerHTML = `${escapeHtml(myProfile.name || "未設定")}${verifiedBadgeHtml(myProfile.verified)}`;
-      }
+      if (!currentUser) currentUserLabel.textContent = "未ログイン";
+      else currentUserLabel.innerHTML = `${escapeHtml(myProfile.name || "未設定")}${verifiedBadgeHtml(myProfile.verified)}`;
       footerAvatar.src = myProfile.avatar || DEFAULT_AVATAR;
     }
 
@@ -1492,25 +987,15 @@
       const snap = await getDoc(ref);
       if (!snap.exists() && isAdminUser()) {
         await setDoc(ref, {
-          id: ANNOUNCE_ROOM_ID,
-          name: ANNOUNCE_ROOM_OBJ.name,
-          icon: "./fllwo.png",
-          passHash: "",
-          hasPass: false,
-          isSupport: false,
-          isAnnouncement: true,
-          ownerUid: currentUser.uid,
-          memberUids: [currentUser.uid],
-          createdAt: serverTimestamp()
+          id: ANNOUNCE_ROOM_ID, name: ANNOUNCE_ROOM_OBJ.name, icon: "./fllwo.png",
+          passHash: "", hasPass: false, isSupport: false, isAnnouncement: true,
+          ownerUid: currentUser.uid, memberUids: [currentUser.uid], createdAt: serverTimestamp()
         });
       }
       upsertSavedRoom(ANNOUNCE_ROOM_OBJ);
     }
 
-    openCmdListBtn.onclick = () => {
-      if (!isAdminUser()) return;
-      cmdListModal.classList.add("show");
-    };
+    openCmdListBtn.onclick = () => { if (isAdminUser()) cmdListModal.classList.add("show"); };
     closeCmdListModal.onclick = () => cmdListModal.classList.remove("show");
     cmdListModal.onclick = (e) => { if (e.target === cmdListModal) cmdListModal.classList.remove("show"); };
     openAnnounceFromCmdBtn.onclick = () => {
@@ -1518,6 +1003,16 @@
       enterRoom(ANNOUNCE_ROOM_OBJ);
       appEl.classList.remove("sidebar-open");
     };
+
+    function findUidByEmail(targetEmail) {
+      const email = (targetEmail || "").toLowerCase();
+      if (!email) return null;
+      let foundUid = null;
+      usersMap.forEach((u, uid) => {
+        if ((u.email || "").toLowerCase() === email) foundUid = uid;
+      });
+      return foundUid;
+    }
 
     function renderBadgeAdminList() {
       badgeUserList.innerHTML = "";
@@ -1529,12 +1024,10 @@
       badgeUserList.innerHTML = entries.map(([uid, u]) => `
         <div class="member-item">
           <div class="member-left">
-            <div class="avatar" style="width:32px;height:32px;">
-              <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" />
-            </div>
+            <div class="avatar" style="width:32px;height:32px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div>
             <div style="min-width:0;">
               <div style="font-weight:700;font-size:13.5px;display:flex;align-items:center;">
-                ${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}
+                ${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}${u.banned ? `<span class="status-badge closed">BAN</span>` : ""}
               </div>
               <div style="font-size:11px;color:var(--text-sub);">${escapeHtml(u.email || uid)}</div>
             </div>
@@ -1547,60 +1040,145 @@
 
       badgeUserList.querySelectorAll("[data-toggle-uid]").forEach(btn => {
         btn.onclick = async () => {
-          const targetUid = btn.dataset.toggleUid;
-          const nextVerified = btn.dataset.next === "1";
           btn.disabled = true;
-          try {
-            await updateDoc(doc(db, "users", targetUid), { verified: nextVerified });
-          } catch (e) {
-            alert("更新に失敗しました: " + e.message);
-          } finally {
-            btn.disabled = false;
-          }
+          try { await updateDoc(doc(db, "users", btn.dataset.toggleUid), { verified: btn.dataset.next === "1" }); }
+          catch (e) { alert("更新に失敗しました: " + e.message); }
+          finally { btn.disabled = false; }
         };
       });
     }
 
-    openBadgeAdminBtn.onclick = () => {
-      if (!isAdminUser()) return;
-      renderBadgeAdminList();
-      badgeAdminModal.classList.add("show");
-    };
+    openBadgeAdminBtn.onclick = () => { if (isAdminUser()) { renderBadgeAdminList(); badgeAdminModal.classList.add("show"); } };
     closeBadgeAdminModal.onclick = () => badgeAdminModal.classList.remove("show");
     badgeAdminModal.onclick = (e) => { if (e.target === badgeAdminModal) badgeAdminModal.classList.remove("show"); };
 
     async function handleAdminCommand(text) {
       if (!isAdminUser()) return false;
       const trimmed = text.trim();
+      const parts = trimmed.split(/\s+/);
+      const cmd = parts[0];
 
-      if (trimmed === "/help") {
-        cmdListModal.classList.add("show");
-        return true;
-      }
+      if (trimmed === "/help") { cmdListModal.classList.add("show"); return true; }
 
       if (trimmed === `/badge ${ADMIN_COMMAND_CODE}` || trimmed === `/cmd ${ADMIN_COMMAND_CODE}`) {
-        renderBadgeAdminList();
-        badgeAdminModal.classList.add("show");
+        renderBadgeAdminList(); badgeAdminModal.classList.add("show"); return true;
+      }
+
+      if (cmd === "/verify" || cmd === "/unverify") {
+        const targetEmail = parts[1];
+        const foundUid = findUidByEmail(targetEmail);
+        if (!foundUid) { alert("ユーザーが見つかりません。例: /verify example@gmail.com"); return true; }
+        await updateDoc(doc(db, "users", foundUid), { verified: cmd === "/verify" });
+        alert(`${targetEmail} の公式バッジを${cmd === "/verify" ? "付与" : "解除"}しました。`);
         return true;
       }
 
-      if (trimmed.startsWith("/verify ") || trimmed.startsWith("/unverify ")) {
-        const isVerify = trimmed.startsWith("/verify ");
-        const targetEmail = trimmed.split(/\s+/)[1]?.toLowerCase();
-        if (!targetEmail) {
-          alert("例: /verify example@gmail.com");
-          return true;
-        }
-        let foundUid = null;
-        usersMap.forEach((u, uid) => {
-          if ((u.email || "").toLowerCase() === targetEmail) foundUid = uid;
+      if (cmd === "/ban" || cmd === "/unban") {
+        const targetEmail = parts[1];
+        const foundUid = findUidByEmail(targetEmail);
+        if (!foundUid) { alert("ユーザーが見つかりません。例: /ban example@gmail.com"); return true; }
+        await updateDoc(doc(db, "users", foundUid), { banned: cmd === "/ban" });
+        alert(`${targetEmail} を${cmd === "/ban" ? "利用停止（BAN）" : "BAN解除"}しました。`);
+        return true;
+      }
+
+      if (cmd === "/whois") {
+        const targetEmail = parts[1];
+        const foundUid = findUidByEmail(targetEmail);
+        if (!foundUid) { alert("ユーザーが見つかりません。例: /whois example@gmail.com"); return true; }
+        const u = usersMap.get(foundUid);
+        alert(`【ユーザー情報】\n表示名: ${u.name}\nメール: ${u.email}\nUID: ${foundUid}\n公式バッジ: ${u.verified ? "あり" : "なし"}\n状態: ${u.banned ? "BAN中" : "通常"}`);
+        return true;
+      }
+
+      if (trimmed === "/stats") {
+        const roomsSnap = await getDocs(collection(db, "rooms"));
+        let roomCount = 0, supportTotal = 0, supportOpen = 0;
+        roomsSnap.forEach(d => {
+          roomCount++;
+          const r = d.data();
+          if (r.isSupport) { supportTotal++; if (r.supportStatus !== "closed") supportOpen++; }
         });
-        if (!foundUid) {
-          alert(`メールアドレス ${targetEmail} のユーザーが見つかりませんでした。`);
-          return true;
-        }
-        await updateDoc(doc(db, "users", foundUid), { verified: isVerify });
-        alert(`${targetEmail} の公式バッジを${isVerify ? "付与" : "解除"}しました。`);
+        alert(`【fllwo 統計】\n登録ユーザー数: ${usersMap.size}\n総ルーム数: ${roomCount}\nサポート総数: ${supportTotal}\n未対応サポート: ${supportOpen}`);
+        return true;
+      }
+
+      if (trimmed.startsWith("/motd ")) {
+        const body = trimmed.slice(6).trim();
+        await setDoc(doc(db, "config", "app"), { motd: body, updatedAt: serverTimestamp() }, { merge: true });
+        alert("MOTD（全体案内）を更新しました。");
+        return true;
+      }
+      if (trimmed === "/motd-clear") {
+        await setDoc(doc(db, "config", "app"), { motd: "", updatedAt: serverTimestamp() }, { merge: true });
+        alert("MOTDを解除しました。");
+        return true;
+      }
+
+      if (trimmed === "/maint on" || trimmed === "/maint off") {
+        const isOn = trimmed === "/maint on";
+        await setDoc(doc(db, "config", "app"), { maintenance: isOn, updatedAt: serverTimestamp() }, { merge: true });
+        alert(`メンテナンスモードを ${isOn ? "ON" : "OFF"} にしました。`);
+        return true;
+      }
+
+      if (cmd === "/room-lock" || cmd === "/room-unlock") {
+        const targetId = parts[1] || currentRoom?.id;
+        if (!targetId) { alert("ルームを開いているか、IDを指定してください。"); return true; }
+        const isLock = cmd === "/room-lock";
+        await updateDoc(doc(db, "rooms", targetId), { locked: isLock });
+        alert(`ルーム ${targetId} を${isLock ? "ロック" : "ロック解除"}しました。`);
+        return true;
+      }
+
+      if (cmd === "/slowmode") {
+        if (!currentRoom) return true;
+        const sec = Math.max(0, Math.min(300, Number(parts[1]) || 0));
+        await updateDoc(doc(db, "rooms", currentRoom.id), { slowmodeSec: sec });
+        alert(sec > 0 ? `連投制限を ${sec}秒 に設定しました。` : "連投制限を解除しました。");
+        return true;
+      }
+
+      if (trimmed.startsWith("/pin ")) {
+        if (!currentRoom) return true;
+        const body = trimmed.slice(5).trim();
+        await updateDoc(doc(db, "rooms", currentRoom.id), { pinnedText: body });
+        alert("ルーム上部に固定メッセージを設定しました。");
+        return true;
+      }
+      if (trimmed === "/unpin") {
+        if (!currentRoom) return true;
+        await updateDoc(doc(db, "rooms", currentRoom.id), { pinnedText: "" });
+        alert("固定メッセージを解除しました。");
+        return true;
+      }
+
+      if (trimmed.startsWith("/note ")) {
+        if (!currentRoom) return true;
+        const body = trimmed.slice(6).trim();
+        await updateDoc(doc(db, "rooms", currentRoom.id), { adminNote: body });
+        alert("運営専用メモを保存しました（ユーザーには表示されません）。");
+        return true;
+      }
+
+      if (trimmed === "/close-support" || trimmed === "/reopen-support") {
+        if (!currentRoom || !currentRoom.isSupport) { alert("サポートルーム内で実行してください。"); return true; }
+        const status = trimmed === "/close-support" ? "closed" : "open";
+        await updateDoc(doc(db, "rooms", currentRoom.id), { supportStatus: status, updatedAt: serverTimestamp() });
+        alert(status === "closed" ? "このサポートを「対応完了」にしました。" : "このサポートを再オープンしました。");
+        return true;
+      }
+
+      if (cmd === "/clear-room") {
+        if (!currentRoom) return true;
+        const count = Math.max(1, Math.min(100, Number(parts[1]) || 10));
+        if (!confirm(`このルームの最新 ${count} 件のメッセージを削除しますか？`)) return true;
+        const snap = await getDocs(query(collection(db, "rooms", currentRoom.id, "messages"), orderBy("createdAt", "desc")));
+        const targets = snap.docs.slice(0, count);
+        const batch = writeBatch(db);
+        targets.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        alert(`${targets.length} 件のメッセージを削除しました。`);
         return true;
       }
 
@@ -1609,16 +1187,8 @@
         if (!body) return true;
         await ensureAnnouncementRoom();
         await addDoc(collection(db, "rooms", ANNOUNCE_ROOM_ID, "messages"), {
-          senderUid: currentUser.uid,
-          senderName: myProfile.name || "fllwo公式",
-          senderAvatar: "./fllwo.png",
-          kind: "text",
-          text: body,
-          time: nowTime(),
-          reads: {},
-          edited: false,
-          unsent: false,
-          createdAt: serverTimestamp()
+          senderUid: currentUser.uid, senderName: myProfile.name || "fllwo公式", senderAvatar: "./fllwo.png",
+          kind: "text", text: body, time: nowTime(), reads: {}, edited: false, unsent: false, createdAt: serverTimestamp()
         });
         alert("公式お知らせを投稿しました。");
         return true;
@@ -1626,10 +1196,7 @@
 
       if (trimmed === "/announce-clear") {
         const snap = await getDocs(query(collection(db, "rooms", ANNOUNCE_ROOM_ID, "messages"), orderBy("createdAt", "desc")));
-        if (!snap.empty) {
-          await deleteDoc(snap.docs[0].ref);
-          alert("最新の公式お知らせを削除しました。");
-        }
+        if (!snap.empty) { await deleteDoc(snap.docs[0].ref); alert("最新の公式お知らせを削除しました。"); }
         return true;
       }
 
@@ -1641,23 +1208,29 @@
         headerRoomAvatar.style.display = "none";
         chatTitleEl.textContent = "ルーム未選択";
         chatSubEl.textContent = "作成またはリンク/IDで参加してください";
+        applyBannersAndLockUi();
         return;
       }
       headerRoomAvatar.style.display = "flex";
-      if (currentRoom.icon) {
-        headerRoomAvatar.innerHTML = `<img src="${escapeHtml(currentRoom.icon)}" alt="room icon" />`;
-      } else {
-        headerRoomAvatar.textContent = roomInitials(currentRoom.name, currentRoom.id);
-      }
+      if (currentRoom.icon) headerRoomAvatar.innerHTML = `<img src="${escapeHtml(currentRoom.icon)}" alt="room icon" />`;
+      else headerRoomAvatar.textContent = roomInitials(currentRoom.name, currentRoom.id);
+
       chatTitleEl.textContent = currentRoom.name || currentRoom.id;
       const memberCount = Array.isArray(currentRoom.memberUids) ? currentRoom.memberUids.length : 1;
+      const flags = [];
+      if (currentRoom.locked) flags.push("ロック中🔒");
+      if (currentRoom.slowmodeSec > 0) flags.push(`低速${currentRoom.slowmodeSec}秒`);
+      if (currentRoom.isSupport && currentRoom.supportStatus === "closed") flags.push("対応完了");
+      const flagText = flags.length ? ` ・ ${flags.join(" / ")}` : "";
+
       if (currentRoom.isAnnouncement || currentRoom.id === ANNOUNCE_ROOM_ID) {
-        chatSubEl.textContent = isAdminUser() ? "公式お知らせルーム（投稿可能）" : "公式お知らせルーム（閲覧専用）";
+        chatSubEl.textContent = isAdminUser() ? `公式お知らせルーム（投稿可能）${flagText}` : `公式お知らせルーム（閲覧専用）${flagText}`;
       } else if (currentRoom.isSupport) {
-        chatSubEl.textContent = "fllwo公式サポートチャット";
+        chatSubEl.textContent = `fllwo公式サポートチャット${flagText}`;
       } else {
-        chatSubEl.textContent = `ID: ${currentRoom.id} ・ メンバー ${memberCount}人${currentRoom.hasPass ? " 🔒" : ""}`;
+        chatSubEl.textContent = `ID: ${currentRoom.id} ・ メンバー ${memberCount}人${currentRoom.hasPass ? " 🔒" : ""}${flagText}`;
       }
+      applyBannersAndLockUi();
     }
 
     function clearActiveRoom() {
@@ -1668,11 +1241,6 @@
       currentRoom = null;
       latestMessages = [];
       cancelEdit();
-      msgInput.disabled = true;
-      sendBtn.disabled = true;
-      imgBtn.disabled = true;
-      recBtn.disabled = true;
-      msgInput.placeholder = "メッセージを入力...";
       applyRoomHeaderUi();
       renderRooms();
       renderMessages();
@@ -1711,22 +1279,18 @@
     }
 
     function saveRoomsList() {
-      const filtered = savedRooms.filter(r => r.id !== ANNOUNCE_ROOM_ID);
-      localStorage.setItem("fllwo_saved_rooms", JSON.stringify(filtered));
+      localStorage.setItem("fllwo_saved_rooms", JSON.stringify(savedRooms.filter(r => r.id !== ANNOUNCE_ROOM_ID)));
     }
 
     function getOrderedRooms() {
-      const others = savedRooms.filter(r => r.id !== ANNOUNCE_ROOM_ID);
-      return [ANNOUNCE_ROOM_OBJ, ...others];
+      return [ANNOUNCE_ROOM_OBJ, ...savedRooms.filter(r => r.id !== ANNOUNCE_ROOM_ID)];
     }
 
     function syncRoomWatchers() {
       if (!currentUser) return;
       const rooms = getOrderedRooms();
       const activeIds = new Set(rooms.map(r => r.id));
-      roomWatchers.forEach((unsub, id) => {
-        if (!activeIds.has(id)) { unsub(); roomWatchers.delete(id); }
-      });
+      roomWatchers.forEach((unsub, id) => { if (!activeIds.has(id)) { unsub(); roomWatchers.delete(id); } });
 
       rooms.forEach(room => {
         if (roomWatchers.has(room.id)) return;
@@ -1742,8 +1306,7 @@
           } else if (typeof prevTotal === "number" && newTotal > prevTotal) {
             const lastDoc = snap.docs[snap.docs.length - 1]?.data();
             if (lastDoc && lastDoc.senderUid !== currentUser.uid) {
-              const kind = isImportantMessage(room, lastDoc) ? "important" : "normal";
-              playNotificationTone(kind);
+              playNotificationTone(isImportantMessage(room, lastDoc) ? "important" : "normal");
             }
           }
           renderRooms();
@@ -1753,19 +1316,11 @@
     }
 
     function upsertSavedRoom(room) {
-      if (room.id === ANNOUNCE_ROOM_ID) {
-        syncRoomWatchers();
-        renderRooms();
-        return;
-      }
+      if (room.id === ANNOUNCE_ROOM_ID) { syncRoomWatchers(); renderRooms(); return; }
       const cleanRoom = {
-        id: room.id,
-        name: room.name || room.id,
-        icon: room.icon || "",
-        hasPass: Boolean(room.hasPass),
-        isSupport: Boolean(room.isSupport),
-        isAnnouncement: false,
-        ownerUid: room.ownerUid || "",
+        id: room.id, name: room.name || room.id, icon: room.icon || "",
+        hasPass: Boolean(room.hasPass), isSupport: Boolean(room.isSupport),
+        isAnnouncement: false, ownerUid: room.ownerUid || "",
         memberUids: Array.isArray(room.memberUids) ? room.memberUids : []
       };
       const idx = savedRooms.findIndex(r => r.id === cleanRoom.id);
@@ -1781,10 +1336,7 @@
       getOrderedRooms().forEach(room => {
         const isAnn = room.id === ANNOUNCE_ROOM_ID;
         const active = currentRoom && currentRoom.id === room.id;
-        const total = roomMsgTotals[room.id] || 0;
-        const read = lastReadCounts[room.id] || 0;
-        const unread = active ? 0 : Math.max(0, total - read);
-
+        const unread = active ? 0 : Math.max(0, (roomMsgTotals[room.id] || 0) - (lastReadCounts[room.id] || 0));
         const avatarHtml = room.icon
           ? `<img src="${escapeHtml(room.icon)}" alt="${escapeHtml(room.name)}" />`
           : escapeHtml(roomInitials(room.name, room.id));
@@ -1800,52 +1352,28 @@
           </div>
           ${unread > 0 ? `<span class="unread-badge">${unread > 99 ? "99+" : unread}</span>` : ""}
         `;
-        div.onclick = () => {
-          enterRoom(room);
-          appEl.classList.remove("sidebar-open");
-        };
+        div.onclick = () => { enterRoom(room); appEl.classList.remove("sidebar-open"); };
         roomListEl.appendChild(div);
       });
     }
 
-    // アプリ内お問い合わせ（ユーザー側）
     openSupportChatBtn.onclick = async () => {
       if (!currentUser) return;
       const roomId = `support_${currentUser.uid}`;
       const roomRef = doc(db, "rooms", roomId);
       const snap = await getDoc(roomRef);
-
       if (!snap.exists()) {
         await setDoc(roomRef, {
-          id: roomId,
-          name: "fllwo公式サポート",
-          icon: "./fllwo.png",
-          passHash: "",
-          hasPass: false,
-          isSupport: true,
-          ownerUid: currentUser.uid,
-          ownerName: myProfile.name || currentUser.email,
-          memberUids: [currentUser.uid],
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
+          id: roomId, name: "fllwo公式サポート", icon: "./fllwo.png", passHash: "", hasPass: false,
+          isSupport: true, supportStatus: "open", ownerUid: currentUser.uid,
+          ownerName: myProfile.name || currentUser.email, memberUids: [currentUser.uid],
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
         });
       }
-
-      const roomObj = {
-        id: roomId,
-        name: "fllwo公式サポート",
-        icon: "./fllwo.png",
-        hasPass: false,
-        isSupport: true,
-        ownerUid: currentUser.uid,
-        memberUids: [currentUser.uid]
-      };
-      upsertSavedRoom(roomObj);
-      enterRoom(roomObj);
-      appEl.classList.remove("sidebar-open");
+      const roomObj = { id: roomId, name: "fllwo公式サポート", icon: "./fllwo.png", hasPass: false, isSupport: true, ownerUid: currentUser.uid, memberUids: [currentUser.uid] };
+      upsertSavedRoom(roomObj); enterRoom(roomObj); appEl.classList.remove("sidebar-open");
     };
 
-    // アプリ内お問い合わせ（管理者側一覧）
     openAdminInboxBtn.onclick = async () => {
       if (!isAdminUser()) return;
       adminInboxModal.classList.add("show");
@@ -1853,55 +1381,35 @@
       try {
         const snap = await getDocs(collection(db, "rooms"));
         const supportRooms = [];
-        snap.forEach(d => {
-          const data = d.data();
-          if (data.isSupport) supportRooms.push({ id: d.id, ...data });
-        });
-
+        snap.forEach(d => { const data = d.data(); if (data.isSupport) supportRooms.push({ id: d.id, ...data }); });
         if (supportRooms.length === 0) {
           adminInboxBody.innerHTML = `<div style="font-size:13px;color:var(--text-sub);">まだお問い合わせはありません。</div>`;
           return;
         }
-
-        adminInboxBody.innerHTML = supportRooms.map(r => `
-          <div class="member-item" style="cursor:pointer;" data-support-id="${escapeHtml(r.id)}">
-            <div class="member-left">
-              <div class="avatar" style="width:32px;height:32px;">
-                <img src="./fllwo.png" alt="support" />
+        adminInboxBody.innerHTML = supportRooms.map(r => {
+          const closed = r.supportStatus === "closed";
+          return `
+            <div class="member-item" style="cursor:pointer;" data-support-id="${escapeHtml(r.id)}">
+              <div class="member-left">
+                <div class="avatar" style="width:32px;height:32px;"><img src="./fllwo.png" alt="support" /></div>
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(r.ownerName || "ユーザー")}<span class="status-badge ${closed ? "closed" : "open"}">${closed ? "完了" : "対応中"}</span></div>
+                  <div style="font-size:11px;color:var(--text-sub);">${escapeHtml(r.id)}</div>
+                </div>
               </div>
-              <div>
-                <div style="font-weight:700;font-size:13.5px;">${escapeHtml(r.ownerName || "ユーザー")}</div>
-                <div style="font-size:11px;color:var(--text-sub);">${escapeHtml(r.id)}</div>
-              </div>
-            </div>
-            <span class="owner-badge">開く</span>
-          </div>
-        `).join("");
-
+              <span class="owner-badge">開く</span>
+            </div>`;
+        }).join("");
         adminInboxBody.querySelectorAll("[data-support-id]").forEach(el => {
           el.onclick = () => {
             const room = supportRooms.find(r => r.id === el.dataset.supportId);
             if (!room) return;
-            const roomObj = {
-              id: room.id,
-              name: `お問い合わせ: ${room.ownerName || "ユーザー"}`,
-              icon: "./fllwo.png",
-              hasPass: false,
-              isSupport: true,
-              ownerUid: room.ownerUid || "",
-              memberUids: Array.isArray(room.memberUids) ? room.memberUids : []
-            };
-            upsertSavedRoom(roomObj);
-            enterRoom(roomObj);
-            adminInboxModal.classList.remove("show");
-            appEl.classList.remove("sidebar-open");
+            const roomObj = { id: room.id, name: `お問い合わせ: ${room.ownerName || "ユーザー"}`, icon: "./fllwo.png", hasPass: false, isSupport: true, ownerUid: room.ownerUid || "", memberUids: Array.isArray(room.memberUids) ? room.memberUids : [] };
+            upsertSavedRoom(roomObj); enterRoom(roomObj); adminInboxModal.classList.remove("show"); appEl.classList.remove("sidebar-open");
           };
         });
-      } catch (e) {
-        adminInboxBody.innerHTML = `<div class="auth-error">${escapeHtml(e.message)}</div>`;
-      }
+      } catch (e) { adminInboxBody.innerHTML = `<div class="auth-error">${escapeHtml(e.message)}</div>`; }
     };
-
     closeAdminInboxModal.onclick = () => adminInboxModal.classList.remove("show");
     adminInboxModal.onclick = (e) => { if (e.target === adminInboxModal) adminInboxModal.classList.remove("show"); };
 
@@ -1911,126 +1419,74 @@
       if (currentRoom.ownerUid) uids.add(currentRoom.ownerUid);
       latestMessages.forEach(m => { if (m.senderUid) uids.add(m.senderUid); });
       const list = Array.from(uids);
-
       roomMemberCount.textContent = list.length;
       roomMemberList.innerHTML = list.map(uid => {
         const msgFallback = latestMessages.find(m => m.senderUid === uid);
         const u = getUserInfo(uid, msgFallback?.senderName, msgFallback?.senderAvatar);
-        const isOwner = currentRoom.ownerUid === uid;
         return `
           <div class="member-item">
             <div class="member-left">
-              <div class="avatar" style="width:32px;height:32px;">
-                <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" />
-              </div>
+              <div class="avatar" style="width:32px;height:32px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div>
               <span style="display:flex;align-items:center;">${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}${uid === currentUser?.uid ? "（自分）" : ""}</span>
             </div>
-            ${isOwner ? `<span class="owner-badge">作成者</span>` : ""}
-          </div>
-        `;
+            ${currentRoom.ownerUid === uid ? `<span class="owner-badge">作成者</span>` : ""}
+          </div>`;
       }).join("");
     }
 
     function updateRoomIconPreview() {
-      if (draftRoomIcon) {
-        roomIconPreviewImg.src = draftRoomIcon;
-        roomIconPreviewImg.style.display = "block";
-        roomIconFallback.style.display = "none";
-      } else {
-        roomIconPreviewImg.style.display = "none";
-        roomIconFallback.style.display = "block";
-        roomIconFallback.textContent = roomInitials(editRoomNameInput.value.trim() || currentRoom?.name, currentRoom?.id);
-      }
+      if (draftRoomIcon) { roomIconPreviewImg.src = draftRoomIcon; roomIconPreviewImg.style.display = "block"; roomIconFallback.style.display = "none"; }
+      else { roomIconPreviewImg.style.display = "none"; roomIconFallback.style.display = "block"; roomIconFallback.textContent = roomInitials(editRoomNameInput.value.trim() || currentRoom?.name, currentRoom?.id); }
     }
 
-    // Room Settings Modal
     document.getElementById("roomSettingsBtn").onclick = () => {
       if (!currentRoom) return;
-      roomSettingsError.textContent = "";
-      editRoomNameInput.value = currentRoom.name || currentRoom.id;
-      editRoomPassInput.value = "";
-      changeRoomPassCheck.checked = false;
-      draftRoomIcon = currentRoom.icon || "";
-      updateRoomIconPreview();
-      renderRoomMembersModal();
-
+      roomSettingsError.textContent = ""; editRoomNameInput.value = currentRoom.name || currentRoom.id;
+      editRoomPassInput.value = ""; changeRoomPassCheck.checked = false;
+      draftRoomIcon = currentRoom.icon || ""; updateRoomIconPreview(); renderRoomMembersModal();
       const isSpecial = Boolean(currentRoom.isSupport || currentRoom.isAnnouncement || currentRoom.id === ANNOUNCE_ROOM_ID);
-      const isOwner = currentUser && currentRoom.ownerUid === currentUser.uid;
-      deleteRoomBtn.style.display = (isOwner && !isSpecial) ? "block" : "none";
+      deleteRoomBtn.style.display = (currentUser && currentRoom.ownerUid === currentUser.uid && !isSpecial) ? "block" : "none";
       leaveRoomBtn.style.display = isSpecial ? "none" : "block";
       roomSettingsModal.classList.add("show");
     };
-
     document.getElementById("closeRoomSettingsModal").onclick = () => roomSettingsModal.classList.remove("show");
     roomSettingsModal.onclick = (e) => { if (e.target === roomSettingsModal) roomSettingsModal.classList.remove("show"); };
-
     document.getElementById("pickRoomIconBtn").onclick = () => roomIconInput.click();
     roomIconInput.onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        draftRoomIcon = await resizeImageToDataUrl(file, 240, 0.8, true);
-        updateRoomIconPreview();
-        roomSettingsError.textContent = "";
-      } catch {
-        roomSettingsError.textContent = "画像の読み込みに失敗しました。";
-      }
+      const file = e.target.files[0]; if (!file) return;
+      try { draftRoomIcon = await resizeImageToDataUrl(file, 240, 0.8, true); updateRoomIconPreview(); roomSettingsError.textContent = ""; }
+      catch { roomSettingsError.textContent = "画像の読み込みに失敗しました。"; }
       roomIconInput.value = "";
     };
-
-    document.getElementById("resetRoomIconBtn").onclick = () => {
-      draftRoomIcon = "";
-      updateRoomIconPreview();
-    };
-
-    editRoomNameInput.addEventListener("input", () => {
-      if (!draftRoomIcon) updateRoomIconPreview();
-    });
+    document.getElementById("resetRoomIconBtn").onclick = () => { draftRoomIcon = ""; updateRoomIconPreview(); };
+    editRoomNameInput.addEventListener("input", () => { if (!draftRoomIcon) updateRoomIconPreview(); });
 
     saveRoomSettingsBtn.onclick = async () => {
       if (!currentRoom) return;
       const newName = editRoomNameInput.value.trim();
-      if (!newName) {
-        roomSettingsError.textContent = "ルーム名を入力してください。";
-        return;
-      }
-      saveRoomSettingsBtn.disabled = true;
-      roomSettingsError.textContent = "";
+      if (!newName) { roomSettingsError.textContent = "ルーム名を入力してください。"; return; }
+      saveRoomSettingsBtn.disabled = true; roomSettingsError.textContent = "";
       try {
         const patch = { name: newName, icon: draftRoomIcon };
         let nextHasPass = currentRoom.hasPass;
         if (changeRoomPassCheck.checked) {
           const rawPass = editRoomPassInput.value;
           patch.passHash = rawPass ? await sha256(rawPass) : "";
-          patch.hasPass = Boolean(rawPass);
-          nextHasPass = Boolean(rawPass);
+          patch.hasPass = Boolean(rawPass); nextHasPass = Boolean(rawPass);
         }
-
         await updateDoc(doc(db, "rooms", currentRoom.id), patch);
         currentRoom = { ...currentRoom, name: newName, icon: draftRoomIcon, hasPass: nextHasPass };
-        upsertSavedRoom(currentRoom);
-        applyRoomHeaderUi();
-        roomSettingsModal.classList.remove("show");
-      } catch (e) {
-        roomSettingsError.textContent = e.message;
-      } finally {
-        saveRoomSettingsBtn.disabled = false;
-      }
+        upsertSavedRoom(currentRoom); applyRoomHeaderUi(); roomSettingsModal.classList.remove("show");
+      } catch (e) { roomSettingsError.textContent = e.message; }
+      finally { saveRoomSettingsBtn.disabled = false; }
     };
 
     leaveRoomBtn.onclick = async () => {
       if (!currentRoom || !currentUser || currentRoom.id === ANNOUNCE_ROOM_ID) return;
       if (!confirm(`「${currentRoom.name || currentRoom.id}」から退出しますか？`)) return;
       const targetId = currentRoom.id;
-      try {
-        await updateDoc(doc(db, "rooms", targetId), {
-          memberUids: arrayRemove(currentUser.uid)
-        });
-      } catch (e) {
-        console.warn(e);
-      }
-      removeSavedRoom(targetId);
-      roomSettingsModal.classList.remove("show");
+      try { await updateDoc(doc(db, "rooms", targetId), { memberUids: arrayRemove(currentUser.uid) }); } catch {}
+      removeSavedRoom(targetId); roomSettingsModal.classList.remove("show");
       enterRoom(savedRooms[0] || ANNOUNCE_ROOM_OBJ);
     };
 
@@ -2039,173 +1495,92 @@
       if (currentRoom.ownerUid !== currentUser.uid) return;
       if (!confirm(`「${currentRoom.name || currentRoom.id}」と全メッセージを完全に削除しますか？この操作は取り消せません。`)) return;
       const targetId = currentRoom.id;
-      deleteRoomBtn.disabled = true;
-      roomSettingsError.textContent = "";
+      deleteRoomBtn.disabled = true; roomSettingsError.textContent = "";
       try {
         const msgsSnap = await getDocs(collection(db, "rooms", targetId, "messages"));
-        const batch = writeBatch(db);
-        msgsSnap.forEach(d => batch.delete(d.ref));
-        await batch.commit();
-        await deleteDoc(doc(db, "rooms", targetId));
-        removeSavedRoom(targetId);
-        roomSettingsModal.classList.remove("show");
+        const batch = writeBatch(db); msgsSnap.forEach(d => batch.delete(d.ref));
+        await batch.commit(); await deleteDoc(doc(db, "rooms", targetId));
+        removeSavedRoom(targetId); roomSettingsModal.classList.remove("show");
         enterRoom(savedRooms[0] || ANNOUNCE_ROOM_OBJ);
-      } catch (e) {
-        roomSettingsError.textContent = e.message;
-      } finally {
-        deleteRoomBtn.disabled = false;
-      }
+      } catch (e) { roomSettingsError.textContent = e.message; }
+      finally { deleteRoomBtn.disabled = false; }
     };
 
-    // Profile Modal
     document.getElementById("openProfileBtn").onclick = () => {
       if (!currentUser) return;
-      profileError.textContent = "";
-      draftAvatar = myProfile.avatar || DEFAULT_AVATAR;
-      profilePreviewImg.src = draftAvatar;
-      profileNameInput.value = myProfile.name || "";
+      profileError.textContent = ""; draftAvatar = myProfile.avatar || DEFAULT_AVATAR;
+      profilePreviewImg.src = draftAvatar; profileNameInput.value = myProfile.name || "";
       normalSoundSelect.value = normalSoundChoice;
-      currentPasswordInput.value = "";
-      newPasswordInput.value = "";
-      confirmPasswordInput.value = "";
+      currentPasswordInput.value = ""; newPasswordInput.value = ""; confirmPasswordInput.value = "";
       profileModal.classList.add("show");
     };
-
     document.getElementById("closeProfileModal").onclick = () => profileModal.classList.remove("show");
     profileModal.onclick = (e) => { if (e.target === profileModal) profileModal.classList.remove("show"); };
-
     document.getElementById("pickAvatarBtn").onclick = () => avatarInput.click();
     avatarInput.onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        draftAvatar = await resizeImageToDataUrl(file, 240, 0.8, true);
-        profilePreviewImg.src = draftAvatar;
-        profileError.textContent = "";
-      } catch {
-        profileError.textContent = "画像の読み込みに失敗しました。";
-      }
+      const file = e.target.files[0]; if (!file) return;
+      try { draftAvatar = await resizeImageToDataUrl(file, 240, 0.8, true); profilePreviewImg.src = draftAvatar; profileError.textContent = ""; }
+      catch { profileError.textContent = "画像の読み込みに失敗しました。"; }
       avatarInput.value = "";
     };
-
-    document.getElementById("resetAvatarBtn").onclick = () => {
-      draftAvatar = DEFAULT_AVATAR;
-      profilePreviewImg.src = draftAvatar;
-    };
+    document.getElementById("resetAvatarBtn").onclick = () => { draftAvatar = DEFAULT_AVATAR; profilePreviewImg.src = draftAvatar; };
 
     saveProfileBtn.onclick = async () => {
       if (!currentUser) return;
       const newName = profileNameInput.value.trim();
-      if (!newName) {
-        profileError.textContent = "表示名を入力してください。";
-        return;
-      }
-      saveProfileBtn.disabled = true;
-      profileError.textContent = "";
+      if (!newName) { profileError.textContent = "表示名を入力してください。"; return; }
+      saveProfileBtn.disabled = true; profileError.textContent = "";
       try {
-        const curPass = currentPasswordInput.value;
-        const nextPass = newPasswordInput.value;
-        const confPass = confirmPasswordInput.value;
-
+        const curPass = currentPasswordInput.value, nextPass = newPasswordInput.value, confPass = confirmPasswordInput.value;
         if (curPass || nextPass || confPass) {
-          if (!curPass) {
-            profileError.textContent = "パスワードを変更するには現在のパスワードが必要です。";
-            saveProfileBtn.disabled = false;
-            return;
-          }
-          if (nextPass.length < 6) {
-            profileError.textContent = "新しいパスワードは6文字以上で入力してください。";
-            saveProfileBtn.disabled = false;
-            return;
-          }
-          if (nextPass !== confPass) {
-            profileError.textContent = "新しいパスワードと確認用が一致しません。";
-            saveProfileBtn.disabled = false;
-            return;
-          }
+          if (!curPass) { profileError.textContent = "パスワードを変更するには現在のパスワードが必要です。"; saveProfileBtn.disabled = false; return; }
+          if (nextPass.length < 6) { profileError.textContent = "新しいパスワードは6文字以上で入力してください。"; saveProfileBtn.disabled = false; return; }
+          if (nextPass !== confPass) { profileError.textContent = "新しいパスワードと確認用が一致しません。"; saveProfileBtn.disabled = false; return; }
           const cred = EmailAuthProvider.credential(currentUser.email, curPass);
           await reauthenticateWithCredential(currentUser, cred);
           await updatePassword(currentUser, nextPass);
         }
-
         normalSoundChoice = normalSoundSelect.value === "b" ? "b" : "a";
         localStorage.setItem("fllwo_normal_sound", normalSoundChoice);
-
         await updateProfile(currentUser, { displayName: newName });
-        await setDoc(doc(db, "users", currentUser.uid), {
-          uid: currentUser.uid, name: newName, avatar: draftAvatar,
-          email: currentUser.email, updatedAt: serverTimestamp()
-        }, { merge: true });
-
+        await setDoc(doc(db, "users", currentUser.uid), { uid: currentUser.uid, name: newName, avatar: draftAvatar, email: currentUser.email, updatedAt: serverTimestamp() }, { merge: true });
         myProfile = { ...myProfile, name: newName, avatar: draftAvatar };
         const prev = usersMap.get(currentUser.uid) || {};
         usersMap.set(currentUser.uid, { ...prev, name: newName, avatar: draftAvatar, email: currentUser.email });
         applyProfileUi();
-
         const ownMsgs = latestMessages.filter(m => m.senderUid === currentUser.uid);
         if (currentRoom && ownMsgs.length > 0) {
           const batch = writeBatch(db);
           ownMsgs.forEach(m => {
             const ref = doc(db, "rooms", currentRoom.id, "messages", m.id);
             const patch = { senderName: newName, senderAvatar: draftAvatar };
-            if (m.reads?.[currentUser.uid]) {
-              patch[`reads.${currentUser.uid}.name`] = newName;
-              patch[`reads.${currentUser.uid}.avatar`] = draftAvatar;
-            }
+            if (m.reads?.[currentUser.uid]) { patch[`reads.${currentUser.uid}.name`] = newName; patch[`reads.${currentUser.uid}.avatar`] = draftAvatar; }
             batch.update(ref, patch);
           });
           await batch.commit();
         }
-
-        renderMessages();
-        profileModal.classList.remove("show");
+        renderMessages(); profileModal.classList.remove("show");
         if (nextPass) alert("プロフィールとパスワードを更新しました。");
-      } catch (e) {
-        profileError.textContent = e.message;
-      } finally {
-        saveProfileBtn.disabled = false;
-      }
+      } catch (e) { profileError.textContent = e.message; }
+      finally { saveProfileBtn.disabled = false; }
     };
 
-    // Auth
-    tabLogin.onclick = () => {
-      isSignupMode = false;
-      tabLogin.classList.add("active");
-      tabSignup.classList.remove("active");
-      authName.style.display = "none";
-      authSubmit.textContent = "ログイン";
-      authError.textContent = "";
-    };
-
-    tabSignup.onclick = () => {
-      isSignupMode = true;
-      tabSignup.classList.add("active");
-      tabLogin.classList.remove("active");
-      authName.style.display = "block";
-      authSubmit.textContent = "アカウント作成";
-      authError.textContent = "";
-    };
+    tabLogin.onclick = () => { isSignupMode = false; tabLogin.classList.add("active"); tabSignup.classList.remove("active"); authName.style.display = "none"; authSubmit.textContent = "ログイン"; authError.textContent = ""; };
+    tabSignup.onclick = () => { isSignupMode = true; tabSignup.classList.add("active"); tabLogin.classList.remove("active"); authName.style.display = "block"; authSubmit.textContent = "アカウント作成"; authError.textContent = ""; };
 
     authSubmit.onclick = async () => {
       authError.textContent = "";
-      const email = authEmail.value.trim();
-      const password = authPassword.value;
-      const name = authName.value.trim();
+      const email = authEmail.value.trim(), password = authPassword.value, name = authName.value.trim();
       try {
         if (isSignupMode) {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           const displayName = name || email.split("@")[0];
           await updateProfile(cred.user, { displayName });
-          await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, name: displayName, avatar: DEFAULT_AVATAR,
-            verified: email === OFFICIAL_EMAIL, email, updatedAt: serverTimestamp()
-          });
+          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, name: displayName, avatar: DEFAULT_AVATAR, verified: email === OFFICIAL_EMAIL, banned: false, email, updatedAt: serverTimestamp() });
         } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
-      } catch (e) {
-        authError.textContent = e.message;
-      }
+      } catch (e) { authError.textContent = e.message; }
     };
 
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
@@ -2215,14 +1590,14 @@
       updateAdminUi(user);
       if (!user) {
         authScreen.classList.remove("hidden");
-        myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false };
+        myProfile = { name: "", avatar: DEFAULT_AVATAR, verified: false, banned: false };
         applyProfileUi();
         if (unsubscribeMsgs) unsubscribeMsgs();
         if (unsubscribeRoomDoc) unsubscribeRoomDoc();
         if (unsubscribeTyping) unsubscribeTyping();
         if (unsubscribeUsers) unsubscribeUsers();
-        roomWatchers.forEach(unsub => unsub());
-        roomWatchers.clear();
+        if (unsubscribeConfig) unsubscribeConfig();
+        roomWatchers.forEach(unsub => unsub()); roomWatchers.clear();
         return;
       }
       authScreen.classList.add("hidden");
@@ -2232,30 +1607,28 @@
       const displayName = userData.name || user.displayName || user.email.split("@")[0];
       const avatar = userData.avatar || DEFAULT_AVATAR;
       const verified = Boolean(userData.verified || user.email === OFFICIAL_EMAIL);
-      myProfile = { name: displayName, avatar, verified };
+      const banned = Boolean(userData.banned);
+      myProfile = { name: displayName, avatar, verified, banned };
       applyProfileUi();
 
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid, name: displayName, avatar, verified, email: user.email, updatedAt: serverTimestamp()
-      }, { merge: true });
+      await setDoc(doc(db, "users", user.uid), { uid: user.uid, name: displayName, avatar, verified, email: user.email, updatedAt: serverTimestamp() }, { merge: true });
+
+      if (unsubscribeConfig) unsubscribeConfig();
+      unsubscribeConfig = onSnapshot(doc(db, "config", "app"), (snap) => {
+        const d = snap.exists() ? snap.data() : {};
+        appConfig = { motd: d.motd || "", maintenance: Boolean(d.maintenance) };
+        applyBannersAndLockUi();
+      });
 
       if (unsubscribeUsers) unsubscribeUsers();
       unsubscribeUsers = onSnapshot(collection(db, "users"), (snap) => {
         usersMap.clear();
         snap.forEach(d => {
           const data = d.data();
-          usersMap.set(d.id, {
-            name: data.name || "ユーザー",
-            avatar: data.avatar || DEFAULT_AVATAR,
-            email: data.email || "",
-            verified: Boolean(data.verified)
-          });
+          usersMap.set(d.id, { name: data.name || "ユーザー", avatar: data.avatar || DEFAULT_AVATAR, email: data.email || "", verified: Boolean(data.verified), banned: Boolean(data.banned) });
         });
         const me = usersMap.get(user.uid);
-        if (me) {
-          myProfile.verified = me.verified;
-          applyProfileUi();
-        }
+        if (me) { myProfile.verified = me.verified; myProfile.banned = me.banned; applyProfileUi(); applyBannersAndLockUi(); }
         renderMessages();
         if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
         if (badgeAdminModal.classList.contains("show")) renderBadgeAdminList();
@@ -2269,33 +1642,21 @@
       const inviteRoom = params.get("room");
       if (inviteRoom) {
         const snap = await getDoc(doc(db, "rooms", inviteRoom));
-        if (snap.exists() && snap.data().passHash) {
-          openRoomModal("join", inviteRoom);
-        } else {
-          await joinExistingRoom(inviteRoom, "");
-        }
+        if (snap.exists() && snap.data().passHash) openRoomModal("join", inviteRoom);
+        else await joinExistingRoom(inviteRoom, "");
       } else {
         enterRoom(ANNOUNCE_ROOM_OBJ);
       }
     });
 
     function openRoomModal(mode, prefillRoomId = "") {
-      roomModalMode = mode;
-      roomModalError.textContent = "";
-      modalRoomPass.value = "";
+      roomModalMode = mode; roomModalError.textContent = ""; modalRoomPass.value = "";
       if (mode === "create") {
-        roomModalTitle.textContent = "ルーム作成";
-        modalRoomName.style.display = "block";
-        modalRoomName.value = "";
-        modalRoomId.placeholder = "ルームID（空欄なら自動生成）";
-        modalRoomId.value = "";
-        roomModalSubmit.textContent = "作成する";
+        roomModalTitle.textContent = "ルーム作成"; modalRoomName.style.display = "block"; modalRoomName.value = "";
+        modalRoomId.placeholder = "ルームID（空欄なら自動生成）"; modalRoomId.value = ""; roomModalSubmit.textContent = "作成する";
       } else {
-        roomModalTitle.textContent = "IDとパスワードで参加";
-        modalRoomName.style.display = "none";
-        modalRoomId.placeholder = "ルームIDを入力";
-        modalRoomId.value = prefillRoomId;
-        roomModalSubmit.textContent = "参加する";
+        roomModalTitle.textContent = "IDとパスワードで参加"; modalRoomName.style.display = "none";
+        modalRoomId.placeholder = "ルームIDを入力"; modalRoomId.value = prefillRoomId; roomModalSubmit.textContent = "参加する";
       }
       roomModal.classList.add("show");
     }
@@ -2311,131 +1672,64 @@
       if (roomModalMode === "create") {
         const name = modalRoomName.value.trim() || "名前なしルーム";
         const roomId = (modalRoomId.value.trim() || "rm-" + Math.random().toString(36).slice(2, 8)).replace(/[^a-zA-Z0-9_-]/g, "");
-        if (!roomId) {
-          roomModalError.textContent = "半角英数字・_-でルームIDを指定してください。";
-          return;
-        }
-        if (roomId === ANNOUNCE_ROOM_ID) {
-          roomModalError.textContent = "そのルームIDは予約されています。";
-          return;
-        }
+        if (!roomId) { roomModalError.textContent = "半角英数字・_-でルームIDを指定してください。"; return; }
+        if (roomId === ANNOUNCE_ROOM_ID) { roomModalError.textContent = "そのルームIDは予約されています。"; return; }
         const passHash = await sha256(pass);
         const roomRef = doc(db, "rooms", roomId);
-        const snap = await getDoc(roomRef);
-        if (snap.exists()) {
-          roomModalError.textContent = "そのルームIDはすでに使われています。";
-          return;
-        }
-        await setDoc(roomRef, {
-          id: roomId, name, icon: "", passHash, hasPass: Boolean(pass), isSupport: false, isAnnouncement: false,
-          ownerUid: currentUser.uid, memberUids: [currentUser.uid], createdAt: serverTimestamp()
-        });
-        const roomObj = {
-          id: roomId, name, icon: "", hasPass: Boolean(pass), isSupport: false, isAnnouncement: false,
-          ownerUid: currentUser.uid, memberUids: [currentUser.uid]
-        };
-        upsertSavedRoom(roomObj);
-        enterRoom(roomObj);
-        roomModal.classList.remove("show");
+        if ((await getDoc(roomRef)).exists()) { roomModalError.textContent = "そのルームIDはすでに使われています。"; return; }
+        await setDoc(roomRef, { id: roomId, name, icon: "", passHash, hasPass: Boolean(pass), isSupport: false, isAnnouncement: false, locked: false, slowmodeSec: 0, pinnedText: "", adminNote: "", ownerUid: currentUser.uid, memberUids: [currentUser.uid], createdAt: serverTimestamp() });
+        const roomObj = { id: roomId, name, icon: "", hasPass: Boolean(pass), isSupport: false, isAnnouncement: false, ownerUid: currentUser.uid, memberUids: [currentUser.uid] };
+        upsertSavedRoom(roomObj); enterRoom(roomObj); roomModal.classList.remove("show");
       } else {
         const roomId = modalRoomId.value.trim();
-        if (!roomId) {
-          roomModalError.textContent = "ルームIDを入力してください。";
-          return;
-        }
-        const ok = await joinExistingRoom(roomId, pass);
-        if (ok) roomModal.classList.remove("show");
+        if (!roomId) { roomModalError.textContent = "ルームIDを入力してください。"; return; }
+        if (await joinExistingRoom(roomId, pass)) roomModal.classList.remove("show");
         else roomModalError.textContent = "ルームが見つからないか、パスワードが違います。";
       }
     };
 
     async function joinExistingRoom(roomId, pass) {
-      if (roomId === ANNOUNCE_ROOM_ID) {
-        enterRoom(ANNOUNCE_ROOM_OBJ);
-        return true;
-      }
+      if (roomId === ANNOUNCE_ROOM_ID) { enterRoom(ANNOUNCE_ROOM_OBJ); return true; }
       const ref = doc(db, "rooms", roomId);
       const snap = await getDoc(ref);
       if (!snap.exists()) return false;
       const data = snap.data();
-      if (data.passHash) {
-        const inputHash = await sha256(pass);
-        if (inputHash !== data.passHash) return false;
-      }
+      if (data.passHash && (await sha256(pass)) !== data.passHash) return false;
       await updateDoc(ref, { memberUids: arrayUnion(currentUser.uid) });
-      const roomObj = {
-        id: roomId,
-        name: data.name || roomId,
-        icon: data.icon || "",
-        hasPass: Boolean(data.passHash),
-        isSupport: Boolean(data.isSupport),
-        isAnnouncement: Boolean(data.isAnnouncement),
-        ownerUid: data.ownerUid || "",
-        memberUids: Array.from(new Set([...(data.memberUids || []), currentUser.uid]))
-      };
-      upsertSavedRoom(roomObj);
-      enterRoom(roomObj);
-      return true;
+      const roomObj = { id: roomId, name: data.name || roomId, icon: data.icon || "", hasPass: Boolean(data.passHash), isSupport: Boolean(data.isSupport), isAnnouncement: Boolean(data.isAnnouncement), ownerUid: data.ownerUid || "", memberUids: Array.from(new Set([...(data.memberUids || []), currentUser.uid])) };
+      upsertSavedRoom(roomObj); enterRoom(roomObj); return true;
     }
 
     function enterRoom(room) {
-      currentRoom = room;
-      cancelEdit();
-      const isAnn = Boolean(room.isAnnouncement || room.id === ANNOUNCE_ROOM_ID);
-      const readOnly = Boolean(isAnn && !isAdminUser());
-      msgInput.disabled = readOnly;
-      sendBtn.disabled = readOnly;
-      imgBtn.disabled = readOnly;
-      recBtn.disabled = readOnly;
-      msgInput.placeholder = readOnly ? "公式お知らせ専用（閲覧のみ）" : "メッセージを入力...";
-      applyRoomHeaderUi();
-      renderRooms();
+      currentRoom = room; cancelEdit();
+      applyRoomHeaderUi(); renderRooms();
 
       if (unsubscribeRoomDoc) unsubscribeRoomDoc();
       unsubscribeRoomDoc = onSnapshot(doc(db, "rooms", room.id), (snap) => {
-        if (!snap.exists()) {
-          if (room.id === ANNOUNCE_ROOM_ID) return;
-          removeSavedRoom(room.id);
-          enterRoom(savedRooms[0] || ANNOUNCE_ROOM_OBJ);
-          return;
-        }
+        if (!snap.exists()) { if (room.id === ANNOUNCE_ROOM_ID) return; removeSavedRoom(room.id); enterRoom(savedRooms[0] || ANNOUNCE_ROOM_OBJ); return; }
         const d = snap.data();
         currentRoom = {
-          id: room.id,
-          name: d.name || room.name || room.id,
-          icon: d.icon || room.icon || "",
-          hasPass: Boolean(d.passHash || d.hasPass),
-          isSupport: Boolean(d.isSupport),
+          id: room.id, name: d.name || room.name || room.id, icon: d.icon || room.icon || "",
+          hasPass: Boolean(d.passHash || d.hasPass), isSupport: Boolean(d.isSupport),
           isAnnouncement: Boolean(d.isAnnouncement || room.id === ANNOUNCE_ROOM_ID),
-          ownerUid: d.ownerUid || "",
-          memberUids: Array.isArray(d.memberUids) ? d.memberUids : []
+          locked: Boolean(d.locked), slowmodeSec: Number(d.slowmodeSec) || 0,
+          pinnedText: d.pinnedText || "", adminNote: d.adminNote || "",
+          supportStatus: d.supportStatus || "open",
+          ownerUid: d.ownerUid || "", memberUids: Array.isArray(d.memberUids) ? d.memberUids : []
         };
-        upsertSavedRoom(currentRoom);
-        applyRoomHeaderUi();
+        upsertSavedRoom(currentRoom); applyRoomHeaderUi();
         if (roomSettingsModal.classList.contains("show")) renderRoomMembersModal();
       });
 
       if (unsubscribeTyping) unsubscribeTyping();
-      if (!isAnn) {
+      if (!(room.isAnnouncement || room.id === ANNOUNCE_ROOM_ID)) {
         unsubscribeTyping = onSnapshot(collection(db, "rooms", room.id, "typing"), (snap) => {
-          const now = Date.now();
-          const names = [];
-          snap.forEach(d => {
-            const t = d.data();
-            if (t.uid !== currentUser?.uid && t.typing && (now - (t.updatedAt || 0) < 6000)) {
-              names.push(t.name || "ユーザー");
-            }
-          });
-          if (names.length > 0) {
-            typingBar.textContent = `${names.join("、")} が入力中...`;
-            typingBar.classList.add("show");
-          } else {
-            typingBar.classList.remove("show");
-          }
+          const now = Date.now(), names = [];
+          snap.forEach(d => { const t = d.data(); if (t.uid !== currentUser?.uid && t.typing && (now - (t.updatedAt || 0) < 6000)) names.push(t.name || "ユーザー"); });
+          if (names.length > 0) { typingBar.textContent = `${names.join("、")} が入力中...`; typingBar.classList.add("show"); }
+          else typingBar.classList.remove("show");
         });
-      } else {
-        typingBar.classList.remove("show");
-      }
+      } else { typingBar.classList.remove("show"); }
 
       if (unsubscribeMsgs) unsubscribeMsgs();
       const q = query(collection(db, "rooms", room.id, "messages"), orderBy("createdAt", "asc"));
@@ -2446,25 +1740,17 @@
           lastReadCounts[room.id] = latestMessages.length;
           localStorage.setItem("fllwo_last_read_counts", JSON.stringify(lastReadCounts));
         }
-        renderRooms();
-        renderMessages();
-        markVisibleAsRead(room.id);
+        renderRooms(); renderMessages(); markVisibleAsRead(room.id);
       });
     }
 
     document.getElementById("shareBtn").onclick = () => {
       if (!currentRoom) return;
-      const url = new URL(location.href);
-      url.searchParams.set("room", currentRoom.id);
-      url.searchParams.delete("pass");
-
-      shareRoomIdEl.textContent = currentRoom.id;
-      shareUrlInput.value = url.toString();
-      qrContainer.innerHTML = "";
-      new QRCode(qrContainer, { text: url.toString(), width: 180, height: 180 });
+      const url = new URL(location.href); url.searchParams.set("room", currentRoom.id); url.searchParams.delete("pass");
+      shareRoomIdEl.textContent = currentRoom.id; shareUrlInput.value = url.toString();
+      qrContainer.innerHTML = ""; new QRCode(qrContainer, { text: url.toString(), width: 180, height: 180 });
       shareModal.classList.add("show");
     };
-
     document.getElementById("copyShareUrlBtn").onclick = () => {
       navigator.clipboard.writeText(shareUrlInput.value).then(() => {
         document.getElementById("copyShareUrlBtn").textContent = "コピーしました！";
@@ -2478,11 +1764,8 @@
       const time = nowTime();
       for (const msg of latestMessages) {
         if (msg.unsent) continue;
-        const reads = msg.reads || {};
-        if (!reads[currentUser.uid]) {
-          await updateDoc(doc(db, "rooms", roomId, "messages", msg.id), {
-            [`reads.${currentUser.uid}`]: { name: myProfile.name, avatar: myProfile.avatar, time }
-          });
+        if (!(msg.reads || {})[currentUser.uid]) {
+          await updateDoc(doc(db, "rooms", roomId, "messages", msg.id), { [`reads.${currentUser.uid}`]: { name: myProfile.name, avatar: myProfile.avatar, time } });
         }
       }
     }
@@ -2491,249 +1774,143 @@
       if (currentUser && currentRoom && document.visibilityState === "visible") {
         lastReadCounts[currentRoom.id] = latestMessages.length;
         localStorage.setItem("fllwo_last_read_counts", JSON.stringify(lastReadCounts));
-        renderRooms();
-        markVisibleAsRead(currentRoom.id);
+        renderRooms(); markVisibleAsRead(currentRoom.id);
       }
     });
 
     function renderMessages() {
       messagesEl.innerHTML = "";
-      if (!currentRoom) {
-        messagesEl.appendChild(emptyStateEl);
-        return;
-      }
-
+      if (!currentRoom) { messagesEl.appendChild(emptyStateEl); return; }
       latestMessages.forEach(msg => {
         const isMe = currentUser && msg.senderUid === currentUser.uid;
         const sender = getUserInfo(msg.senderUid, msg.senderName, msg.senderAvatar);
         const readerEntries = Object.entries(msg.reads || {}).filter(([uid]) => uid !== msg.senderUid);
-        const row = document.createElement("div");
-        row.className = `msg-row ${isMe ? "me" : "other"}`;
-
+        const row = document.createElement("div"); row.className = `msg-row ${isMe ? "me" : "other"}`;
         let bodyHtml = "";
         if (msg.unsent) bodyHtml = "送信を取り消しました";
         else if (msg.kind === "text") bodyHtml = escapeHtml(msg.text) + (msg.edited ? `<span class="edited-tag">編集済み</span>` : "");
         else if (msg.kind === "image") bodyHtml = `<img src="${msg.dataUrl}" alt="image" data-lightbox="${msg.dataUrl}" />`;
-        else if (msg.kind === "voice") {
-          bodyHtml = `<div class="voice-msg"><button class="voice-play" data-voice-id="${msg.id}">▶</button><span>音声 (${escapeHtml(msg.duration || "0:03")})</span></div>`;
-        }
-
-        const readHtml = isMe && !msg.unsent && readerEntries.length > 0
-          ? `<span class="read-badge" data-read-id="${msg.id}">既読 ${readerEntries.length}</span>` : "";
-
-        const actionsHtml = isMe && !msg.unsent ? `
-          <div class="msg-actions">
-            ${msg.kind === "text" ? `<button class="action-chip" data-action="edit" data-id="${msg.id}">編集</button>` : ""}
-            <button class="action-chip danger" data-action="unsend" data-id="${msg.id}">取消</button>
-          </div>` : "";
-
+        else if (msg.kind === "voice") bodyHtml = `<div class="voice-msg"><button class="voice-play" data-voice-id="${msg.id}">▶</button><span>音声 (${escapeHtml(msg.duration || "0:03")})</span></div>`;
+        const readHtml = isMe && !msg.unsent && readerEntries.length > 0 ? `<span class="read-badge" data-read-id="${msg.id}">既読 ${readerEntries.length}</span>` : "";
+        const actionsHtml = isMe && !msg.unsent ? `<div class="msg-actions">${msg.kind === "text" ? `<button class="action-chip" data-action="edit" data-id="${msg.id}">編集</button>` : ""}<button class="action-chip danger" data-action="unsend" data-id="${msg.id}">取消</button></div>` : "";
         row.innerHTML = `
           ${!isMe ? `<div class="avatar" style="width:34px;height:34px;"><img src="${escapeHtml(sender.avatar)}" alt="${escapeHtml(sender.name)}" /></div>` : ""}
           <div class="msg-content">
             ${!isMe ? `<div class="msg-sender">${escapeHtml(sender.name)}${verifiedBadgeHtml(sender.verified)}</div>` : ""}
             ${actionsHtml}
-            <div class="bubble-wrap">
-              <div class="bubble ${msg.unsent ? "unsent" : ""}">${bodyHtml}</div>
-              <div class="msg-meta">${readHtml}<span>${escapeHtml(msg.time || "")}</span></div>
-            </div>
-          </div>
-        `;
-        row.querySelector(".bubble").addEventListener("click", () => {
-          if (isMe && !msg.unsent) row.classList.toggle("selected");
-        });
+            <div class="bubble-wrap"><div class="bubble ${msg.unsent ? "unsent" : ""}">${bodyHtml}</div><div class="msg-meta">${readHtml}<span>${escapeHtml(msg.time || "")}</span></div></div>
+          </div>`;
+        row.querySelector(".bubble").addEventListener("click", () => { if (isMe && !msg.unsent) row.classList.toggle("selected"); });
         messagesEl.appendChild(row);
       });
 
       messagesEl.querySelectorAll("[data-action='edit']").forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const target = latestMessages.find(m => m.id === btn.dataset.id);
-          if (!target) return;
-          editingMsgId = target.id;
-          msgInput.value = target.text;
-          msgInput.focus();
-          editBanner.classList.add("show");
-        };
+        btn.onclick = (e) => { e.stopPropagation(); const target = latestMessages.find(m => m.id === btn.dataset.id); if (!target) return; editingMsgId = target.id; msgInput.value = target.text; msgInput.focus(); editBanner.classList.add("show"); };
       });
-
       messagesEl.querySelectorAll("[data-action='unsend']").forEach(btn => {
-        btn.onclick = async (e) => {
-          e.stopPropagation();
-          await updateDoc(doc(db, "rooms", currentRoom.id, "messages", btn.dataset.id), {
-            unsent: true, text: "", dataUrl: ""
-          });
-        };
+        btn.onclick = async (e) => { e.stopPropagation(); await updateDoc(doc(db, "rooms", currentRoom.id, "messages", btn.dataset.id), { unsent: true, text: "", dataUrl: "" }); };
       });
-
       messagesEl.querySelectorAll("[data-read-id]").forEach(el => {
         el.onclick = (e) => {
-          e.stopPropagation();
-          const msg = latestMessages.find(m => m.id === el.dataset.readId);
-          if (!msg) return;
+          e.stopPropagation(); const msg = latestMessages.find(m => m.id === el.dataset.readId); if (!msg) return;
           const entries = Object.entries(msg.reads || {}).filter(([uid]) => uid !== msg.senderUid);
           readModalTitle.textContent = `既読メンバー (${entries.length})`;
           readModalBody.innerHTML = entries.map(([uid, info]) => {
             const u = getUserInfo(uid, info.name, info.avatar);
-            return `
-              <div class="reader-item">
-                <div class="reader-user">
-                  <div class="avatar" style="width:28px;height:28px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div>
-                  <span style="display:flex;align-items:center;">${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}</span>
-                </div>
-                <span style="color:var(--accent);font-weight:700;">既読 ${escapeHtml(info.time)}</span>
-              </div>
-            `;
+            return `<div class="reader-item"><div class="reader-user"><div class="avatar" style="width:28px;height:28px;"><img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" /></div><span style="display:flex;align-items:center;">${escapeHtml(u.name)}${verifiedBadgeHtml(u.verified)}</span></div><span style="color:var(--accent);font-weight:700;">既読 ${escapeHtml(info.time)}</span></div>`;
           }).join("");
           readModal.classList.add("show");
         };
       });
-
-      messagesEl.querySelectorAll("[data-lightbox]").forEach(img => {
-        img.onclick = (e) => { e.stopPropagation(); lightboxImg.src = img.dataset.lightbox; imgModal.classList.add("show"); };
-      });
-
+      messagesEl.querySelectorAll("[data-lightbox]").forEach(img => { img.onclick = (e) => { e.stopPropagation(); lightboxImg.src = img.dataset.lightbox; imgModal.classList.add("show"); }; });
       messagesEl.querySelectorAll("[data-voice-id]").forEach(btn => {
         btn.onclick = (e) => {
-          e.stopPropagation();
-          const msg = latestMessages.find(m => m.id === btn.dataset.voiceId);
-          if (!msg || !msg.dataUrl) return;
-          const audio = new Audio(msg.dataUrl);
-          btn.textContent = "❚❚";
-          audio.onended = () => btn.textContent = "▶";
-          audio.play().catch(() => { btn.textContent = "▶"; });
+          e.stopPropagation(); const msg = latestMessages.find(m => m.id === btn.dataset.voiceId); if (!msg || !msg.dataUrl) return;
+          const audio = new Audio(msg.dataUrl); btn.textContent = "❚❚"; audio.onended = () => btn.textContent = "▶"; audio.play().catch(() => { btn.textContent = "▶"; });
         };
       });
-
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function cancelEdit() {
-      editingMsgId = null;
-      msgInput.value = "";
-      editBanner.classList.remove("show");
+    function cancelEdit() { editingMsgId = null; msgInput.value = ""; editBanner.classList.remove("show"); }
+
+    function canSendNow() {
+      if (isAdminUser()) return true;
+      if (myProfile.banned) { alert("アカウントが利用制限されています。"); return false; }
+      if (appConfig.maintenance) { alert("メンテナンス中のため送信できません。"); return false; }
+      if (currentRoom?.isAnnouncement) return false;
+      if (currentRoom?.locked) { alert("このルームは管理者によりロック中です。"); return false; }
+      const slow = Number(currentRoom?.slowmodeSec) || 0;
+      if (slow > 0) {
+        const last = lastSentAtByRoom[currentRoom.id] || 0;
+        const wait = Math.ceil((last + slow * 1000 - Date.now()) / 1000);
+        if (wait > 0) { alert(`連投制限中です。あと ${wait} 秒お待ちください。`); return false; }
+      }
+      return true;
     }
 
     async function sendText() {
       if (!currentUser || !currentRoom) return;
-      const text = msgInput.value.trim();
-      if (!text) return;
+      const text = msgInput.value.trim(); if (!text) return;
 
-      if (text === "/typing off") {
-        typingEnabled = false;
-        localStorage.setItem("fllwo_typing_enabled", "0");
-        updateToggleButtonsUi();
-        await setMyTypingState(false);
-        msgInput.value = "";
-        return;
-      }
-      if (text === "/typing on") {
-        typingEnabled = true;
-        localStorage.setItem("fllwo_typing_enabled", "1");
-        updateToggleButtonsUi();
-        msgInput.value = "";
-        return;
-      }
+      if (text === "/typing off") { typingEnabled = false; localStorage.setItem("fllwo_typing_enabled", "0"); updateToggleButtonsUi(); await setMyTypingState(false); msgInput.value = ""; return; }
+      if (text === "/typing on") { typingEnabled = true; localStorage.setItem("fllwo_typing_enabled", "1"); updateToggleButtonsUi(); msgInput.value = ""; return; }
 
-      if (!editingMsgId && await handleAdminCommand(text)) {
-        msgInput.value = "";
-        return;
-      }
+      if (!editingMsgId && await handleAdminCommand(text)) { msgInput.value = ""; return; }
+      if (!canSendNow()) return;
 
-      if (currentRoom.isAnnouncement && !isAdminUser()) return;
-
-      if (editingMsgId) {
-        await updateDoc(doc(db, "rooms", currentRoom.id, "messages", editingMsgId), { text, edited: true });
-        cancelEdit();
-        return;
-      }
+      if (editingMsgId) { await updateDoc(doc(db, "rooms", currentRoom.id, "messages", editingMsgId), { text, edited: true }); cancelEdit(); return; }
       await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-        senderUid: currentUser.uid,
-        senderName: myProfile.name,
-        senderAvatar: myProfile.avatar,
-        kind: "text",
-        text,
-        time: nowTime(),
-        reads: {},
-        edited: false,
-        unsent: false,
-        createdAt: serverTimestamp()
+        senderUid: currentUser.uid, senderName: myProfile.name, senderAvatar: myProfile.avatar,
+        kind: "text", text, time: nowTime(), reads: {}, edited: false, unsent: false, createdAt: serverTimestamp()
       });
+      lastSentAtByRoom[currentRoom.id] = Date.now();
       await setMyTypingState(false);
-      if (currentRoom.isSupport) {
-        await updateDoc(doc(db, "rooms", currentRoom.id), { updatedAt: serverTimestamp() });
-      }
+      if (currentRoom.isSupport) await updateDoc(doc(db, "rooms", currentRoom.id), { updatedAt: serverTimestamp() });
       msgInput.value = "";
     }
 
     msgInput.addEventListener("input", () => {
       if (!currentUser || !currentRoom || !typingEnabled || currentRoom.isAnnouncement) return;
-      setMyTypingState(true);
-      clearTimeout(typingTimer);
-      typingTimer = setTimeout(() => setMyTypingState(false), 3000);
+      setMyTypingState(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => setMyTypingState(false), 3000);
     });
 
     imgBtn.onclick = () => imageInput.click();
     imageInput.onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file || !currentUser || !currentRoom) return;
-      if (currentRoom.isAnnouncement && !isAdminUser()) return;
+      const file = e.target.files[0]; if (!file || !currentUser || !currentRoom || !canSendNow()) return;
       const dataUrl = await resizeImageToDataUrl(file, 800, 0.72, false);
       await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-        senderUid: currentUser.uid,
-        senderName: myProfile.name,
-        senderAvatar: myProfile.avatar,
-        kind: "image",
-        dataUrl,
-        time: nowTime(),
-        reads: {},
-        unsent: false,
-        createdAt: serverTimestamp()
+        senderUid: currentUser.uid, senderName: myProfile.name, senderAvatar: myProfile.avatar,
+        kind: "image", dataUrl, time: nowTime(), reads: {}, unsent: false, createdAt: serverTimestamp()
       });
+      lastSentAtByRoom[currentRoom.id] = Date.now();
       imageInput.value = "";
     };
 
     recBtn.onclick = async () => {
       if (!currentUser || !currentRoom) return;
-      if (currentRoom.isAnnouncement && !isAdminUser()) return;
-      if (isRecording) {
-        setRecordingUi(false);
-        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-        return;
-      }
+      if (isRecording) { setRecordingUi(false); if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); return; }
+      if (!canSendNow()) return;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        recStartTime = Date.now();
-        setRecordingUi(true);
+        audioChunks = []; recStartTime = Date.now(); setRecordingUi(true);
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
         mediaRecorder.onstop = () => {
           const blob = new Blob(audioChunks, { type: "audio/webm" });
-          const secs = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
-          const duration = `0:${String(secs).padStart(2, "0")}`;
+          const duration = `0:${String(Math.max(1, Math.round((Date.now() - recStartTime) / 1000))).padStart(2, "0")}`;
           const reader = new FileReader();
           reader.onload = async () => {
             await addDoc(collection(db, "rooms", currentRoom.id, "messages"), {
-              senderUid: currentUser.uid,
-              senderName: myProfile.name,
-              senderAvatar: myProfile.avatar,
-              kind: "voice",
-              dataUrl: reader.result,
-              duration,
-              time: nowTime(),
-              reads: {},
-              unsent: false,
-              createdAt: serverTimestamp()
+              senderUid: currentUser.uid, senderName: myProfile.name, senderAvatar: myProfile.avatar,
+              kind: "voice", dataUrl: reader.result, duration, time: nowTime(), reads: {}, unsent: false, createdAt: serverTimestamp()
             });
+            lastSentAtByRoom[currentRoom.id] = Date.now();
           };
-          reader.readAsDataURL(blob);
-          stream.getTracks().forEach(t => t.stop());
+          reader.readAsDataURL(blob); stream.getTracks().forEach(t => t.stop());
         };
         mediaRecorder.start();
-      } catch {
-        setRecordingUi(false);
-        alert("マイクの使用が許可されていません。");
-      }
+      } catch { setRecordingUi(false); alert("マイクの使用が許可されていません。"); }
     };
 
     sendBtn.onclick = sendText;
